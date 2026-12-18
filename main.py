@@ -136,7 +136,7 @@ active_event = {
 
 def is_admin_or_owner(ctx_or_interaction):
     author = ctx_or_interaction.author if hasattr(ctx_or_interaction, 'author') else ctx_or_interaction.user
-    if author.id in OWNER_IDS:
+    if has_owner_or_control_role(author):
         return True
     return author.guild_permissions.administrator
 
@@ -144,9 +144,16 @@ def is_bot_owner(ctx_or_interaction):
     author = ctx_or_interaction.author if hasattr(ctx_or_interaction, 'author') else ctx_or_interaction.user
     return author.id in OWNER_IDS
 
+def has_owner_or_control_role(member):
+    """الأونرات الحاليون أو حامل رتبة الصلاحيات الإدارية الشاملة."""
+    return (
+        member.id in OWNER_IDS
+        or any(role.id == 1567062184004026488 for role in getattr(member, "roles", []))
+    )
+
 def can_manage_points(ctx_or_interaction):
     author = ctx_or_interaction.author if hasattr(ctx_or_interaction, 'author') else ctx_or_interaction.user
-    if author.id in OWNER_IDS or author.guild_permissions.administrator:
+    if has_owner_or_control_role(author) or author.guild_permissions.administrator:
         return True
     return any(role.id == POINTS_CONTROL_ROLE_ID for role in getattr(author, 'roles', []))
 
@@ -1483,7 +1490,7 @@ class TeamPointsModal(discord.ui.Modal):
         self.add_item(self.amount_input)
 
     async def on_submit(self, interaction: discord.Interaction):
-        if interaction.user.id not in OWNER_IDS:
+        if not has_owner_or_control_role(interaction.user):
             await interaction.response.send_message("❌ هذه اللوحة مخصصة للأونرات فقط!", ephemeral=True)
             return
 
@@ -1516,7 +1523,7 @@ class TeamsControlView(discord.ui.View):
         super().__init__(timeout=None)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if interaction.user.id not in OWNER_IDS:
+        if not has_owner_or_control_role(interaction.user):
             await interaction.response.send_message("❌ هذه الأزرار مخصصة للأونرات فقط!", ephemeral=True)
             return False
         return True
@@ -1675,7 +1682,7 @@ class EventSetupModal(discord.ui.Modal):
         self.add_item(self.title_input)
 
     async def on_submit(self, interaction: discord.Interaction):
-        if interaction.user.id not in OWNER_IDS:
+        if not has_owner_or_control_role(interaction.user):
             await interaction.response.send_message("❌ هذه اللوحة مخصصة للأونرات فقط!", ephemeral=True)
             return
 
@@ -1823,7 +1830,7 @@ class EventRewardModal(discord.ui.Modal):
         self.add_item(self.rest_input)
 
     async def on_submit(self, interaction: discord.Interaction):
-        if interaction.user.id not in OWNER_IDS:
+        if not has_owner_or_control_role(interaction.user):
             await interaction.response.send_message("❌ مخصص للأونرات فقط!", ephemeral=True)
             return
 
@@ -1906,7 +1913,7 @@ class EventDistributeView(discord.ui.View):
 
     @discord.ui.button(label="🎁 توزيع النقاط والجوائز حسب المراكز (توب)", style=discord.ButtonStyle.green, custom_id="distribute_event_rewards_btn_v11")
     async def distribute_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if interaction.user.id not in OWNER_IDS:
+        if not has_owner_or_control_role(interaction.user):
             await interaction.response.send_message("❌ هذا الزر مخصص للأونرات فقط!", ephemeral=True)
             return
 
@@ -1918,7 +1925,7 @@ class StartEventPanelView(discord.ui.View):
 
     @discord.ui.button(label="🚀 بدء فعالية جديدة", style=discord.ButtonStyle.green, custom_id="open_event_setup_modal_btn_v7")
     async def open_modal_btn(self, interaction: discord.Interaction, button: discord.ui.Button):
-        if interaction.user.id not in OWNER_IDS:
+        if not has_owner_or_control_role(interaction.user):
             await interaction.response.send_message("❌ هذا الزر مخصص للأونرات فقط!", ephemeral=True)
             return
         await interaction.response.send_modal(EventSetupModal())
@@ -2197,7 +2204,7 @@ async def panel_apply(ctx):
 
 @bot.command(name="فحص_الرتب", aliases=["فحص", "check_roles"])
 async def check_roles_cmd(ctx):
-    if ctx.author.id not in OWNER_IDS:
+    if not has_owner_or_control_role(ctx.author):
         await ctx.send("❌ عذراً، هذا الأمر مخصص للأونرات فقط!", delete_after=5)
         return
 
@@ -2227,7 +2234,7 @@ async def check_roles_cmd(ctx):
 
 @bot.command(name="تفعيل_الكل", aliases=["تفعيل", "verify_all"])
 async def verify_all_cmd(ctx):
-    if ctx.author.id not in OWNER_IDS:
+    if not has_owner_or_control_role(ctx.author):
         await ctx.send("❌ عذراً، هذا الأمر مخصص للأونرات فقط!", delete_after=5)
         return
 
@@ -2328,36 +2335,17 @@ async def identities_cmd(ctx):
 
 @bot.command(name="توظيف", aliases=["hire"])
 async def hire_staff_cmd(ctx, member: discord.Member, *, identity_number: str):
-    if ctx.author.id not in OWNER_IDS:
+    if not has_owner_or_control_role(ctx.author):
         await ctx.send("❌ عذراً، هذا الأمر مخصص للأونرات فقط!", delete_after=5)
         return
 
     guild = ctx.guild
+    staff_role = guild.get_role(ADMIN_ROLE_PENG_ID) 
+    first_junior_role = guild.get_role(PROMOTION_ROLES[0]["role_id"]) 
+    extra_role = guild.get_role(NEW_HIRE_EXTRA_ROLE_ID) 
 
-    # رتب التوظيف الجديدة المعتمدة
-    HIRE_ROLE_IDS = [
-        1545520633939624006,
-        1552063579124146256,
-    ]
-    hire_roles = [guild.get_role(role_id) for role_id in HIRE_ROLE_IDS]
-    missing_roles = [role_id for role_id, role in zip(HIRE_ROLE_IDS, hire_roles) if role is None]
-
-    if missing_roles:
-        await ctx.send(
-            "❌ تعذر إكمال التوظيف؛ لم أجد الرتبة/الرتب التالية في هذا السيرفر: "
-            + ", ".join(str(role_id) for role_id in missing_roles)
-        )
-        return
-
-    # استخراج رقم الهوية المكتوب بعد منشن العضو
-    identity_match = re.search(r"\\d+", identity_number)
-    if not identity_match:
-        await ctx.send("❌ اكتب رقم الهوية بعد منشن العضو. مثال: `.توظيف @العضو 123`")
-        return
-
-    identity_value = int(identity_match.group())
-    if identity_value <= 0:
-        await ctx.send("❌ رقم الهوية غير صحيح.")
+    if not staff_role or not first_junior_role or not extra_role:
+        await ctx.send("❌ خطأ: إحدى رتب التوظيف الأساسية أو الإضافية غير موجودة بالسيرفر وتأكد من الآديات!")
         return
 
     current_nick = member.display_name
@@ -2367,65 +2355,45 @@ async def hire_staff_cmd(ctx, member: discord.Member, *, identity_number: str):
     elif clean_name.startswith("NZM"):
         clean_name = clean_name[3:].strip()
 
+    identity_value = int(re.search(r"\d+", identity_number).group()) if re.search(r"\d+", identity_number) else (max([int(v) for v in load_identities().values() if str(v).isdigit()] or [9]) + 1)
+    save_identity_for_member(member.id, identity_value)
     new_nickname = f"NZ ﹝{identity_value}﹞ {clean_name}"
     if len(new_nickname) > 32:
         new_nickname = new_nickname[:32]
 
     try:
-        await member.edit(
-            nick=new_nickname,
-            reason=f"توظيف إداري برقم الهوية {identity_value} بواسطة الأونر {ctx.author}"
-        )
+        await member.edit(nick=new_nickname, reason=f"توظيف إداري برقم الهوية بواسطة الأونر {ctx.author.name}")
 
-        save_identity_for_member(member.id, identity_value)
+        roles_to_add = []
+        if staff_role not in member.roles:
+            roles_to_add.append(staff_role)
+        if first_junior_role not in member.roles:
+            roles_to_add.append(first_junior_role)
+        if extra_role not in member.roles:
+            roles_to_add.append(extra_role)
 
-        roles_to_add = [role for role in hire_roles if role not in member.roles]
         if roles_to_add:
-            await member.add_roles(
-                *roles_to_add,
-                reason=f"توظيف إداري بواسطة الأونر {ctx.author}"
-            )
+            await member.add_roles(*roles_to_add, reason=f"توظيف إداري بواسطة الأونر {ctx.author.name}")
 
-        roles_text = "\\n".join(f"▫️ {role.mention}" for role in hire_roles)
-        await ctx.send(
-            f"🎉 **مبروك {member.mention}!** تم توظيفك بنجاح.\n"
-            f"**رقم الهوية:** `{identity_value}`\n"
-            f"**الاسم الجديد:** `{new_nickname}`\n"
-            f"**الرتب الممنوحة:**\n{roles_text}"
-        )
+        await ctx.send(f"🎉 **مبروك للمطنوخ {member.mention}!** تم توظيفه وتعديل اسمه إلى `{new_nickname}` ونزلت رتب الإدارة الثلاث بنجاح.")
 
         log_channel = guild.get_channel(LOG_CHANNEL_ID)
         if log_channel:
             embed = discord.Embed(
                 title="💼 | توظيف إداري جديد",
-                description=(
-                    f"**الأونر المسؤول:** {ctx.author.mention}\n"
-                    f"**العضو المُوَظَّف:** {member.mention}\n"
-                    f"**رقم الهوية:** `{identity_value}`\n"
-                    f"**الاسم الجديد:** `{new_nickname}`\n"
-                    f"**الرتب الممنوحة:**\n{roles_text}"
-                ),
+                description=f"**الأونر المسؤول:** {ctx.author.mention}\n**العضو المُوَظَّف:** {member.mention}\n**الاسم الجديد:** `{new_nickname}`\n**الرتب الممنوحة:**\n▫️ {staff_role.mention}\n▫️ {first_junior_role.mention}\n▫️ {extra_role.mention}",
                 color=discord.Color.from_rgb(46, 204, 113),
                 timestamp=discord.utils.utcnow()
             )
             await log_channel.send(embed=embed)
 
         try:
-            await member.send(
-                f"🎉 **يا هلا!** تم قبولك وتوظيفك في إدارة **{guild.name}**.\n"
-                f"**رقم هويتك:** `{identity_value}`\n"
-                f"**اسمك الجديد:** `{new_nickname}`"
-            )
-        except discord.Forbidden:
+            await member.send(f"🎉 **يا هلا يا الذيب!** تم قبولك وتوظيفك في الإدارة بـ **{guild.name}** وتم تعديل اسمك إلى `{new_nickname}` ونزلت رتبك بنجاح.")
+        except:
             pass
 
-    except discord.Forbidden:
-        await ctx.send(
-            "❌ ما قدرت أكمل التوظيف بسبب صلاحيات البوت. تأكد أن رتبة البوت أعلى من رتبتي التوظيف والعضو."
-        )
     except Exception as e:
-        await ctx.send(f"❌ حدث خطأ أثناء توظيف العضو: `{e}`")
-
+        await ctx.send(f"❌ حدث خطأ أثناء توظيف العضو: {e}")
 
 @bot.tree.command(name="فصل", description="[فصل إداري] سحب الرتب الإدارية وإزالة رقم الهوية وتوثيق نموذج الفصل")
 @app_commands.describe(member="اختر العضو المراد فصله", reason="سبب الفصل الإداري")
@@ -2664,7 +2632,7 @@ async def penalties_cmd(ctx):
 
 @bot.command(name="حذف", aliases=["delete", "del"])
 async def delete_channel_cmd(ctx):
-    if ctx.author.id not in OWNER_IDS:
+    if not has_owner_or_control_role(ctx.author):
         await ctx.send("❌ عذراً يا الحبيب، أمر الحذف مخصص للأونرات فقط!", delete_after=5)
         return
     try:
@@ -2719,7 +2687,7 @@ async def owner_call_cmd(ctx):
 
 @bot.command(name="فعاليات", aliases=["فعالية"])
 async def events_panel_command(ctx):
-    if ctx.author.id not in OWNER_IDS:
+    if not has_owner_or_control_role(ctx.author):
         await ctx.send("❌ هذا الأمر مخصص للأونرات فقط يا الذيب!", delete_after=5)
         return
 
@@ -2818,7 +2786,7 @@ async def performance_slash(interaction: discord.Interaction):
 
 @bot.command(name="تيمات", aliases=["teams_panel"])
 async def teams_panel_cmd(ctx):
-    if ctx.author.id not in OWNER_IDS:
+    if not has_owner_or_control_role(ctx.author):
         await ctx.send("❌ عذراً يا الحبيب، هذه القائمة مخصصة للأونرات فقط!", delete_after=5)
         return
     try: await ctx.message.delete()
