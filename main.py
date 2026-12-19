@@ -19,60 +19,59 @@ PREFIX = ("!", ".")
 
 # الأونرات والمسؤولون بصلاحيات كاملة على كل شيء
 OWNER_IDS = [
-    917414299184533515,  # حسابك الأساسي (الحاكم ريان)
     391638472022163456,  # الأيدي الأول
     1451727924293275679 # الأيدي الثاني
 ]
 
 PROMOTION_ALERT_USER_IDS = [
-    1304459341730021476,
+    1583896258660270260,
     391638472022163456
 ]
 
-POINTS_CONTROL_ROLE_ID = 1545520950064316516
+POINTS_CONTROL_ROLE_ID = 1583896273222770701
 
 ALLOWED_ROLE_IDS = [
-    1545520633939624006,  
-    1545520950064316516,  
-    1540838084151877714   
+    1583896258660270260,  
+    1583896273222770701,  
+    1583896239471075540   
 ]
 
-TEAM_1_ROLE_ID = 1562958541856182312
-TEAM_2_ROLE_ID = 1562958139530154034
+TEAM_1_ROLE_ID = 0  # نظام التيم ملغي
+TEAM_2_ROLE_ID = 0  # نظام التيم ملغي
 
-LOG_CHANNEL_ID = 1553913719128588389
-NOTIFICATION_CHANNEL_ID = 1541179719297278072   
-TICKET_LOG_CHANNEL_ID = 1576031509503152198  
-BAN_MODEL_CHANNEL_ID = 1543648161807999077
-TIMEOUT_MODEL_CHANNEL_ID = 1543648006258294784
-APPLY_SUBMIT_CHANNEL_ID = 1543072562538618930   
-APPLY_REVIEW_CHANNEL_ID = 1543073109496692737   
-WARN_CHANNEL_ID = 1543647851953791179           
-ADMIN_ROLE_PENG_ID = 1545520633939624006        
-EVENT_ANNOUNCE_CHANNEL_ID = 1543082133231243365
-DISMISS_LOG_CHANNEL_ID = 1543082450178281504
+LOG_CHANNEL_ID = 1583896719622414488
+NOTIFICATION_CHANNEL_ID = 0   
+TICKET_LOG_CHANNEL_ID = 1583896719622414488  
+BAN_MODEL_CHANNEL_ID = 1583896698835439758
+TIMEOUT_MODEL_CHANNEL_ID = 1583896660189257888
+APPLY_SUBMIT_CHANNEL_ID = 0   
+APPLY_REVIEW_CHANNEL_ID = 0   
+WARN_CHANNEL_ID = 1583896658348081235           
+ADMIN_ROLE_PENG_ID = 1583896258660270260        
+EVENT_ANNOUNCE_CHANNEL_ID = 1583896593910857778
+DISMISS_LOG_CHANNEL_ID = 0
 
-UNVERIFIED_ROLE_ID = 1545695261446250516      
-VERIFIED_ROLE_ID = 1545516954754875523        
-BAN_ROLE_ID = 1543325398761345175             
+UNVERIFIED_ROLE_ID = 1583905996227481681      
+VERIFIED_ROLE_ID = 1583905995304869989        
+BAN_ROLE_ID = 0             
 
-NICKNAME_CHANNEL_ID = 1552311822747443351
-NICKNAME_ROLE_ID = 1543071855920029778
+NICKNAME_CHANNEL_ID = 1583896700236337324
+NICKNAME_ROLE_ID = 1583906026514681917
 
-WARN_1_ID = 1543278808583372901
-WARN_2_ID = 1543278965857198271
-WARN_3_ID = 1543279133164048576
+WARN_1_ID = 1583896450604204233
+WARN_2_ID = 1583896452072079410
+WARN_3_ID = 1583896453275844739
 
-BACKUP_CHANNEL_ID = 1553913719128588389
+BACKUP_CHANNEL_ID = 1583896719622414488
 
 # إعدادات لوحة الرول والتصويت وكود السيرفر والتقييم
-ROLEPLAY_PANEL_ROLE_ID = 1545689115654225961
-ROLEPLAY_VOTE_CHANNEL_ID = 1554875979787149403
-ROLEPLAY_ANNOUNCE_CHANNEL_ID = 1543080859685625868
-ROLEPLAY_RATING_CHANNEL_ID = 1574525280544890950
-MILITARY_ROLE_ID = 1555415730789425173
-ROLEPLAY_MENTION_1_ID = 1543071855920029778
-ROLEPLAY_MENTION_2_ID = 1555415730789425173
+ROLEPLAY_PANEL_ROLE_ID = 0
+ROLEPLAY_VOTE_CHANNEL_ID = 1583896722327863420
+ROLEPLAY_ANNOUNCE_CHANNEL_ID = 1583896587728588900
+ROLEPLAY_RATING_CHANNEL_ID = 0
+MILITARY_ROLE_ID = 1583896380139638994
+ROLEPLAY_MENTION_1_ID = 1583906026514681917
+ROLEPLAY_MENTION_2_ID = 1583896380139638994
 
 POINTS_CONFIG = {
     "ticket": 1,
@@ -82,20 +81,20 @@ POINTS_CONFIG = {
     "apply_accept": 1 
 }
 
-SPECIAL_PROMOTION_ROLE_ID = 1545520950064316516
-NEW_HIRE_EXTRA_ROLE_ID = 1540839564506300476
+SPECIAL_PROMOTION_ROLE_ID = 1583896273222770701
+NEW_HIRE_EXTRA_ROLE_ID = 0
 
-# سلم الترقيات الإداري المعتمد في منتدى النظيم (من الأدنى إلى الأعلى)
+# سلم الترقيات الإداري المعتمد في منتدى اكسل (من الأدنى إلى الأعلى)
 PROMOTION_ROLES = [
-    {"role_id": 1552063579124146256, "name": "Admin / +A", "points": 0},
-    {"role_id": 1548408197176361191, "name": "Admin / ++A", "points": 100},
-    {"role_id": 1548408266239910020, "name": "Admin / +++A", "points": 150},
-    {"role_id": 1548408357457756200, "name": "Admin / +B", "points": 200},
-    {"role_id": 1540838584922280016, "name": "Admin / ++B", "points": 250},
-    {"role_id": 1554920899583549521, "name": "Admin / +C", "points": 300},
-    {"role_id": 1552063623260803112, "name": "Admin / ++C", "points": 350},
+    {"role_id": 1583896315736100875, "name": "Admin / +A", "points": 0},
+    {"role_id": 1583896289094148399, "name": "Admin / ++A", "points": 100},
+    {"role_id": 1583896287575539816, "name": "Admin / +++A", "points": 150},
+    {"role_id": 1583896286799597641, "name": "Admin / +B", "points": 200},
+    {"role_id": 1583896285532913754, "name": "Admin / ++B", "points": 250},
+    {"role_id": 1583896283914182727, "name": "Admin / +C", "points": 300},
+    {"role_id": 1583896279237533767, "name": "Admin / ++C", "points": 350},
 ]
-HIGH_COMMAND_ROLE_ID = 1545520950064316516
+HIGH_COMMAND_ROLE_ID = 1583896273222770701
 HIGH_COMMAND_POINTS = 500
 JUNIOR_ROLES_LIST = [r["role_id"] for r in PROMOTION_ROLES[:3]]
 MIDDLE_ROLES_LIST = [r["role_id"] for r in PROMOTION_ROLES[3:]]
@@ -148,7 +147,7 @@ def has_owner_or_control_role(member):
     """الأونرات الحاليون أو حامل رتبة الصلاحيات الإدارية الشاملة."""
     return (
         member.id in OWNER_IDS
-        or any(role.id == 1567062184004026488 for role in getattr(member, "roles", []))
+        or any(role.id == 1583896239471075540 for role in getattr(member, "roles", []))
     )
 
 def can_manage_points(ctx_or_interaction):
@@ -348,8 +347,8 @@ async def check_and_promote(ctx_or_guild, member: discord.Member, current_pts: i
         managed_ids = [r["role_id"] for r in PROMOTION_ROLES] + [HIGH_COMMAND_ROLE_ID]
         old_roles = [r for r in member.roles if r.id in managed_ids and r.id != target_role.id]
         if old_roles:
-            await member.remove_roles(*old_roles, reason="ترقية تلقائية حسب سلم النظيم")
-        await member.add_roles(target_role, reason="ترقية تلقائية حسب سلم النظيم")
+            await member.remove_roles(*old_roles, reason="ترقية تلقائية حسب سلم اكسل")
+        await member.add_roles(target_role, reason="ترقية تلقائية حسب سلم اكسل")
         data = load_data()
         uid = str(member.id)
         if uid not in data or not isinstance(data[uid], dict):
@@ -411,11 +410,11 @@ async def add_points_direct(guild, staff: discord.Member, base_points: int, acti
     
     save_team_persistent(persistent, guild)
     
-    double_text = " 🔥 **(الدبل شغال x2 يا وحش!)**" if is_double_active else ""
+    double_text = " 🔥 **(مضاعفة النقاط مفعّلة ×2)**" if is_double_active else ""
     await send_unified_log(
         guild, 
         "📊 | رصد وتوثيق نقاط إدارية", 
-        f"تم إيداع `{actual_points}` نقطة في محفظة المطنوخ {staff.mention}{double_text}\n📌 **السبب:** {action_name}\n📈 **رصيده الإجمالي الآن:** `{current_pts}` نقطة",
+        f"تمت إضافة `{actual_points}` نقطة إلى رصيد الإداري {staff.mention}{double_text}\n📌 **السبب:** {action_name}\n📈 **رصيده الإجمالي الآن:** `{current_pts}` نقطة",
         discord.Color.from_rgb(46, 204, 113) if not is_double_active else discord.Color.from_rgb(241, 196, 15)
     )
     
@@ -521,7 +520,7 @@ async def calculate_teams_performance(guild: discord.Guild):
         inline=False
     )
     
-    embed.set_footer(text="منتدى النظيم | نظام تقييم الأداء الموحد")
+    embed.set_footer(text="منتدى اكسل | نظام تقييم الأداء الموحد")
     return embed
 
 # ----------------------------------------------------
@@ -807,15 +806,15 @@ class StartRoleplayModal(discord.ui.Modal, title="بدء الرول"):
             "__**\n"
             "```        الـقـوانـيـن    📜             ```\n"
             "**__\n"
-            "الرجاء من الجميع قرأت <#1543074260606648451> والالتزام بها .\n\n"
-            "وكذالك <#1543074431155568702>\n"
+            "الرجاء من الجميع قرأت <#1583896563321798768> والالتزام بها .\n\n"
+            "وكذالك <#1583896564512989359>\n"
             "__**\n"
             "```        تـنـبـيـه مـهـم    📢             ```\n"
             "**__\n"
-            "في حال رغبتك بإضافة الهوست ، يرجى التوجه إلى روم <#1543081098051846184> وتعبئة النموذج ، وسيتم مراجعة الطلب من قبل \n"
-            "<@&1545689115654225961>\n"
+            "في حال رغبتك بإضافة الهوست ، يرجى التوجه إلى روم <#0> وتعبئة النموذج ، وسيتم مراجعة الطلب من قبل \n"
+            "<@&0>\n"
             "__**\n"
-            "<@&1543071855920029778>"
+            "<@&1583906026514681917>"
         )
 
         await announce_channel.send(content=roleplay_message)
@@ -896,7 +895,7 @@ class ServerCodeModal(discord.ui.Modal, title="إعداد كود السيرفر"
             color=discord.Color.from_rgb(241, 196, 15),
             timestamp=discord.utils.utcnow()
         )
-        embed.set_footer(text="منتدى النظيم | نظام كود الرول")
+        embed.set_footer(text="منتدى اكسل | نظام كود الرول")
 
         await code_channel.send(embed=embed, view=RevealServerCodeView())
         await interaction.response.send_message(
@@ -1031,7 +1030,7 @@ async def roleplay_panel_cmd(ctx):
         color=discord.Color.from_rgb(241, 196, 15),
         timestamp=discord.utils.utcnow()
     )
-    embed.set_footer(text="منتدى النظيم | لوحة الرول")
+    embed.set_footer(text="منتدى اكسل | لوحة الرول")
 
     await ctx.send(embed=embed, view=RoleplayControlPanelView())
 
@@ -1086,7 +1085,7 @@ class RatingSelectModal(discord.ui.Modal):
             dm_embed = discord.Embed(
                 title="⭐ | وصلك تقييم إداري جديد!",
                 description=(
-                    f"يا هلا بالمطنوخ **{self.staff_member.display_name}**,\n"
+                    f"يا هلا بالإداري **{self.staff_member.display_name}**,\n"
                     f"لقد تلقيت تقييماً جديداً داخل سيرفر **{guild.name}**:\n\n"
                     f"⭐ **التقييم:** `{self.stars}/5` ({stars_str})\n"
                     f"💬 **السبب / الملاحظة:** *{comment}*\n"
@@ -1096,7 +1095,7 @@ class RatingSelectModal(discord.ui.Modal):
                 color=discord.Color.gold(),
                 timestamp=discord.utils.utcnow()
             )
-            dm_embed.set_footer(text="منتدى النظيم | نظام تقييم الأداء الإداري")
+            dm_embed.set_footer(text="منتدى اكسل | نظام تقييم الأداء الإداري")
             await self.staff_member.send(embed=dm_embed)
         except Exception as e:
             print(f"⚠️ تعذر إرسال إشعار التقييم بالخاص للإداري {self.staff_member.name}: {e}")
@@ -1158,7 +1157,7 @@ class DirectStaffRatingButton(discord.ui.Button):
             return
 
         if staff_member.id == interaction.user.id:
-            await interaction.response.send_message("❌ ما تقدر تقيم نفسك يا الحبيب!", ephemeral=True)
+            await interaction.response.send_message("❌ لا يمكنك تقييم نفسك.", ephemeral=True)
             return
 
         view = RatingStarsView(staff_member)
@@ -1272,7 +1271,7 @@ async def rating_panel_cmd(ctx):
         color=discord.Color.gold(),
         timestamp=discord.utils.utcnow()
     )
-    embed.set_footer(text="منتدى النظيم | نظام تقييم الأداء الإداري الموحد")
+    embed.set_footer(text="منتدى اكسل | نظام تقييم الأداء الإداري الموحد")
 
     view = PaginatedStaffRatingView(guild, staff_members, page=0)
     await ctx.send(embed=embed, view=view)
@@ -1333,7 +1332,7 @@ class AdminLookupUserSelect(discord.ui.UserSelect):
                     inline=False
                 )
 
-        embed.set_footer(text="منتدى النظيم | لوحة تفاصيل تقييمات الإدارة")
+        embed.set_footer(text="منتدى اكسل | لوحة تفاصيل تقييمات الإدارة")
         await interaction.followup.send(embed=embed, ephemeral=True)
 
 class AdminLookupView(discord.ui.View):
@@ -1385,13 +1384,13 @@ async def show_ratings_cmd(ctx, member: discord.Member = None):
         color=discord.Color.from_rgb(241, 196, 15),
         timestamp=discord.utils.utcnow()
     )
-    embed.set_footer(text="منتدى النظيم | لوحة الرقابة الإدارية")
+    embed.set_footer(text="منتدى اكسل | لوحة الرقابة الإدارية")
     await ctx.send(embed=embed, view=AdminLookupView())
 
 # ----------------------------------------------------
 # 🎲 نظام اختيار العضو عشوائياً (عبر الروم السري مع ميزة البحث الشامل)
 # ----------------------------------------------------
-SECRET_SELECTION_CHANNEL_ID = 1544401629221101738
+SECRET_SELECTION_CHANNEL_ID = 0
 
 class SecretRandomSelect(discord.ui.UserSelect):
     def __init__(self, target_channel: discord.TextChannel, author_id: int):
@@ -1411,14 +1410,14 @@ class SecretRandomSelect(discord.ui.UserSelect):
         chosen_member = self.values[0]
         
         if chosen_member.bot:
-            await interaction.response.send_message("❌ ما تقدر تختار بوت يا الذيب! اختر عضو حقيقي.", ephemeral=True)
+            await interaction.response.send_message("❌ لا يمكن اختيار حساب بوت. يرجى اختيار عضو فعلي.", ephemeral=True)
             return
 
         await interaction.response.defer(ephemeral=True)
 
         guild = interaction.guild
-        target_role = guild.get_role(1543071855920029778)
-        role_mention = target_role.mention if target_role else "<@&1543071855920029778>"
+        target_role = guild.get_role(1583906026514681917)
+        role_mention = target_role.mention if target_role else "<@&1583906026514681917>"
 
         await interaction.followup.send(
             f"✅ **تم اختيار الفائز:** {chosen_member.mention}\n*(تم إرسال الإعلان في روم {self.target_channel.mention})*", 
@@ -1449,7 +1448,7 @@ class SecretRandomView(discord.ui.View):
 @bot.command(name="عشوائي", aliases=["random_member"])
 async def random_member_cmd(ctx):
     if not is_admin_or_owner(ctx):
-        await ctx.send("❌ عذراً يا الحبيب، هذا الأمر مخصص للأدمنستريتر والأونرات فقط!", delete_after=5)
+        await ctx.send("❌ عذراً، هذا الأمر مخصص للمسؤولين المخولين فقط.", delete_after=5)
         return
 
     try:
@@ -1465,7 +1464,7 @@ async def random_member_cmd(ctx):
     embed = discord.Embed(
         title="🎲 | لوحة اختيار الفائز العشوائي",
         description=(
-            f"يا هلا {ctx.author.mention}، ابحث عن اسم العضو واختره من القائمة أدناه.\n"
+            f"مرحباً {ctx.author.mention}، يرجى البحث عن اسم العضو واختياره من القائمة أدناه.\n"
             f"📍 **سيتم نشر الإعلان تلقائياً في روم:** {ctx.channel.mention}"
         ),
         color=discord.Color.from_rgb(241, 196, 15)
@@ -1497,7 +1496,7 @@ class TeamPointsModal(discord.ui.Modal):
         try:
             val = int(self.amount_input.value.strip())
         except ValueError:
-            await interaction.response.send_message("❌ يرجى إدخال رقم صحيح يا طويل العمر!", ephemeral=True)
+            await interaction.response.send_message("❌ يرجى إدخال رقم صحيح.", ephemeral=True)
             return
 
         guild = interaction.guild
@@ -1717,8 +1716,8 @@ class EventSetupModal(discord.ui.Modal):
 
         guild = interaction.guild
         announce_channel = guild.get_channel(EVENT_ANNOUNCE_CHANNEL_ID)
-        staff_ping_role = guild.get_role(1545520633939624006)
-        ping_str = staff_ping_role.mention if staff_ping_role else "<@&1545520633939624006>"
+        staff_ping_role = guild.get_role(1583896258660270260)
+        ping_str = staff_ping_role.mention if staff_ping_role else "<@&1583896258660270260>"
 
         active_event = {
             "running": True,
@@ -1732,23 +1731,23 @@ class EventSetupModal(discord.ui.Modal):
         embed = discord.Embed(
             title="🎉 | إطلاق فعالية إدارية كبرى جديدة!",
             description=(
-                f"يا طاقم الإدارة ويا أبطال منتدى النظيم!\n\n"
+                f"السادة أعضاء الطاقم الإداري في منتدى اكسل،\n\n"
                 f"🏆 **اسم الفعالية / المطلوب:**\n`{title_text}`\n\n"
                 f"📌 **نوع النشاط المستهدف:** `{mapped_type}`\n"
                 f"💎 **إجمالي نقاط الفعالية الكلية:** `{pool_pts} نقطة`\n"
                 f"⏱️ **الوقت المحدد:** `{duration_mins} دقيقة`\n"
-                f"🎁 **طريقة التتويج:** عند انتهاء الوقت، سيظهر ترتيب التوب تلقائياً في روم الإعلانات لتوزيع النقاط بالطريقة اللي تناسبك!\n\n"
-                f"👇 **شدوا حيلكم، البوت يتابع أداء الجميع طوال فترة الفعالية!**"
+                f"🎁 **طريقة التتويج:** عند انتهاء الوقت، سيظهر ترتيب التوب تلقائياً في روم الإعلانات لتوزيع النقاط وفق الآلية المعتمدة!\n\n"
+                f"👇 **يرجى الالتزام بمتطلبات الفعالية، وسيتم رصد الأداء طوال مدتها.**"
             ),
             color=discord.Color.from_rgb(241, 196, 15),
             timestamp=discord.utils.utcnow()
         )
-        embed.set_footer(text="منتدى النظيم | فعاليات الإدارة الكبرى")
+        embed.set_footer(text="منتدى اكسل | فعاليات الإدارة الكبرى")
 
         if announce_channel:
             await announce_channel.send(content=f"🔔 {ping_str} **تنبيه ببدء الفعالية الرسمية!**", embed=embed)
         
-        await interaction.response.send_message(f"✅ **تم إطلاق الفعالية بنجاح تام وإرسال الإعلان في روم الإعلانات!**", ephemeral=True)
+        await interaction.response.send_message(f"✅ **تم إطلاق الفعالية وإرسال الإعلان إلى القناة المحددة بنجاح.**", ephemeral=True)
 
         async def finish_event_after_delay():
             global active_event
@@ -1769,7 +1768,7 @@ class EventSetupModal(discord.ui.Modal):
                     member_str = member.mention if member else f"<@{uid}>"
                     result_desc += f"`#{idx}` {member_str} — العمليات المنجزة: `{count}`\n"
                 
-                result_desc += f"\n👇 **يا الأونر، اضغط على الزر أدناه لتوزيع نقاط الفعالية ({pool_pts} نقطة إجمالية) على المراكز حسب احتياجك!**"
+                result_desc += f"\n👇 **يرجى الضغط على الزر أدناه لتوزيع نقاط الفعالية ({pool_pts} نقطة إجمالية) على المراكز حسب احتياجك!**"
 
                 control_embed = discord.Embed(
                     title="📊 | تقرير نتائج الفعالية وجهوزية التوزيع",
@@ -1777,7 +1776,7 @@ class EventSetupModal(discord.ui.Modal):
                     color=discord.Color.from_rgb(52, 152, 219),
                     timestamp=discord.utils.utcnow()
                 )
-                control_embed.set_footer(text="منتدى النظيم | لوحة تحكم الفعاليات")
+                control_embed.set_footer(text="منتدى اكسل | لوحة تحكم الفعاليات")
 
                 view = EventDistributeView(sorted_participants, guild, ping_str, announce_channel)
                 
@@ -1896,12 +1895,12 @@ class EventRewardModal(discord.ui.Modal):
             color=discord.Color.from_rgb(241, 196, 15),
             timestamp=discord.utils.utcnow()
         )
-        result_embed.set_footer(text="منتدى النظيم | لوحة الفعاليات الكبرى")
+        result_embed.set_footer(text="منتدى اكسل | لوحة الفعاليات الكبرى")
 
         if self.announce_channel:
             await self.announce_channel.send(content=f"📢 {self.ping_str} **إعلان نتائج وتتويج الفعالية:**", embed=result_embed)
         
-        await interaction.response.send_message("✅ **تم توزيع النقاط على المشاركين وإضافتها لمحفظتهم وتيماتهم بنجاح تام!**", ephemeral=True)
+        await interaction.response.send_message("✅ **تم توزيع النقاط على المشاركين وإضافتها إلى أرصدتهم بنجاح.**", ephemeral=True)
 
 class EventDistributeView(discord.ui.View):
     def __init__(self, sorted_participants, guild, ping_str, announce_channel):
@@ -1945,7 +1944,7 @@ async def on_message(message):
         raw_name = message.content.strip()
 
         if raw_name:
-            new_nickname = f"NZM | {raw_name}"
+            new_nickname = f"XLM | {raw_name}"
             if len(new_nickname) > 32:
                 new_nickname = new_nickname[:32]
 
@@ -1955,7 +1954,7 @@ async def on_message(message):
                 if role_to_add and role_to_add not in member.roles:
                     await member.add_roles(role_to_add, reason="منح رتبة اسم الحساب تلقائياً")
                 try:
-                    await member.send(f"✅ **يا هلا يا الذيب!** تم تعديل اسمك بالسيرفر إلى: `{new_nickname}` ونزلت رتبتك بنجاح.")
+                    await member.send(f"✅ **مرحباً بك،** تم تعديل اسمك بالسيرفر إلى: `{new_nickname}` ونزلت رتبتك بنجاح.")
                 except Exception:
                     pass
             except Exception as e:
@@ -2021,7 +2020,7 @@ class ApplyReviewView(discord.ui.View):
     @discord.ui.button(label="قبول التقديم", style=discord.ButtonStyle.green, custom_id="accept_apply_persistent_v22")
     async def accept_button(self, interaction: discord.Interaction, button: discord.ui.Button):
         if not is_admin_or_owner(interaction) and not any(r.id in ALLOWED_ROLE_IDS for r in interaction.user.roles):
-            await interaction.response.send_message("❌ ما عندك صلاحية تقبل التقديمات يا الغالي.", ephemeral=True)
+            await interaction.response.send_message("❌ ما عندك صلاحية تقبل التقديمات .", ephemeral=True)
             return
 
         if self.is_completed:
@@ -2055,7 +2054,7 @@ class ApplyReviewView(discord.ui.View):
             pass
 
         await add_points_direct(self.guild, staff, 1, f"قبول تقديم هوية العضو ({self.applicant.name})", target_type="identity")
-        await interaction.response.send_message(f"✅ **كفو والله! تم قبول التقديم بواسطة المطنوخ {staff.mention} ونزلت النقاط برصيده!**")
+        await interaction.response.send_message(f"✅ **كفو والله! تم قبول التقديم بواسطة الإداري {staff.mention} ونزلت النقاط برصيده!**")
 
         try:
             embed = interaction.message.embeds[0]
@@ -2090,7 +2089,7 @@ class ApplyReviewView(discord.ui.View):
         
         embed = discord.Embed(
             title="❌ | رفض تقديم",
-            description=f"للأسف تم رفض تقديم العضو {self.applicant.mention} بواسطة المطنوخ {staff.mention}.\n⏳ **طبقنا عليه فترة انتظار 10 دقائق قبل يقدر يرجع يقدم مرة ثانية.**",
+            description=f"للأسف تم رفض تقديم العضو {self.applicant.mention} بواسطة الإداري {staff.mention}.\n⏳ **طبقنا عليه فترة انتظار 10 دقائق قبل يقدر يرجع يقدم مرة ثانية.**",
             color=discord.Color.from_rgb(231, 76, 60)
         )
         await interaction.channel.send(embed=embed)
@@ -2114,7 +2113,7 @@ class ApplyButtonView(discord.ui.View):
                 remaining = int(600 - elapsed)
                 mins = remaining // 60
                 secs = remaining % 60
-                await interaction.response.send_message(f"⏳ **يا الحبيب اركد شوي!** باقي معك `{mins} دقيقة و {secs} ثانية` عشان تقدر تقدم ثانية.", ephemeral=True)
+                await interaction.response.send_message(f"⏳ ** اركد شوي!** باقي معك `{mins} دقيقة و {secs} ثانية` عشان تقدر تقدم ثانية.", ephemeral=True)
                 return
 
         cooldowns[user_id] = time.time()
@@ -2123,9 +2122,9 @@ class ApplyButtonView(discord.ui.View):
         await interaction.response.defer(ephemeral=True)
         
         try:
-            await interaction.user.send("✨ **يا هلا بك في نظام التقديم الرسمي!** رد على الأسئلة بالترتيب وناخذك خطوة بخطوة يا الذيب.")
+            await interaction.user.send("✨ **يا هلا بك في نظام التقديم الرسمي!** رد على الأسئلة بالترتيب وناخذك خطوة بخطوة .")
         except discord.Forbidden:
-            await interaction.followup.send("❌ **افتح الخاص حقك أول (DM)** عشان أقدر أرسل لك أسئلة التقديم يا الغالي!", ephemeral=True)
+            await interaction.followup.send("❌ **افتح الخاص حقك أول (DM)** عشان أقدر أرسل لك أسئلة التقديم !", ephemeral=True)
             return
 
         questions = [
@@ -2133,7 +2132,7 @@ class ApplyButtonView(discord.ui.View):
             "**2. كم عمرك ؟**",
             "**3. وش اسم حسابك المستعار في روبلوكس ؟**",
             "**4. وش اسم حسابك الأساسي في روبلوكس ؟**",
-            "**5. الحلف - أقسم بالله العظيم أنا فلان الفلان لا أخرب رولات منتدى النظيم ولا أضرهم بأي شكل من الأشكال ولا أدمر سمعته (اكتب: أقسم بالله)**"
+            "**5. الحلف - أقسم بالله العظيم أنا فلان الفلان لا أخرب رولات منتدى اكسل ولا أضرهم بأي شكل من الأشكال ولا أدمر سمعته (اكتب: أقسم بالله)**"
         ]
 
         answers = []
@@ -2199,7 +2198,7 @@ async def panel_apply(ctx):
         description="تبي تطلع الهوية وتفعل حسابك بالسيرفر؟ اضغط على الزر تحت وبيجيك البوت في الخاص مباشرة يدردش معك ويأخذ بياناتك بكل سهولة.",
         color=discord.Color.from_rgb(52, 152, 219)
     )
-    embed.set_footer(text="منتدى النظيم | قيادة السيرفر العليا")
+    embed.set_footer(text="منتدى اكسل | قيادة السيرفر العليا")
     await ctx.send(embed=embed, view=ApplyButtonView())
 
 @bot.command(name="فحص_الرتب", aliases=["فحص", "check_roles"])
@@ -2241,8 +2240,8 @@ async def verify_all_cmd(ctx):
     msg = await ctx.send("⚡ **جاري منح رتبة التفعيل لكل من يمتلك رتبة الاسم... انتظر لحظات!**")
 
     guild = ctx.guild
-    source_role_id = 1543071855920029778  
-    target_role_id = 1545516954754875523  
+    source_role_id = 1583906026514681917  
+    target_role_id = 1583905995304869989  
 
     source_role = guild.get_role(source_role_id)
     target_role = guild.get_role(target_role_id)
@@ -2280,8 +2279,8 @@ def get_or_assign_identity(member: discord.Member):
     uid = str(member.id)
     if uid in identities:
         return int(identities[uid])
-    # استيراد رقم NZ الحالي للمحافظة على الهويات الموجودة قبل تشغيل النظام.
-    match = re.search(r"NZ\s*﹝(\d+)﹞", member.display_name, re.IGNORECASE)
+    # استيراد رقم XL الحالي للمحافظة على الهويات الموجودة قبل تشغيل النظام.
+    match = re.search(r"XL\s*﹝(\d+)﹞", member.display_name, re.IGNORECASE)
     used = {int(v) for v in identities.values() if str(v).isdigit()}
     if match and int(match.group(1)) not in used:
         number = int(match.group(1))
@@ -2294,9 +2293,9 @@ def get_or_assign_identity(member: discord.Member):
     return number
 
 def format_identity_nickname(member: discord.Member, number: int):
-    name = re.sub(r"NZ\s*﹝\d+﹞\s*", "", member.display_name, flags=re.IGNORECASE).strip()
-    name = re.sub(r"^NZM\s*\|\s*", "", name, flags=re.IGNORECASE).strip()
-    prefix = f"NZ ﹝{number}﹞"
+    name = re.sub(r"XL\s*﹝\d+﹞\s*", "", member.display_name, flags=re.IGNORECASE).strip()
+    name = re.sub(r"^XLM\s*\|\s*", "", name, flags=re.IGNORECASE).strip()
+    prefix = f"XL ﹝{number}﹞"
     return (prefix + (" " + name if name else ""))[:32]
 
 @bot.command(name="هويات")
@@ -2329,7 +2328,7 @@ async def identities_cmd(ctx):
     lines = [f"`{name}` — {member.mention}" for _, _, member, name in entries]
     chunks = [lines[i:i + 35] for i in range(0, len(lines), 35)]
     for page, chunk in enumerate(chunks, 1):
-        embed = discord.Embed(title="NZ | سجل الهويات الإدارية", description="\n".join(chunk), color=discord.Color.from_rgb(52, 152, 219))
+        embed = discord.Embed(title="XL | سجل الهويات الإدارية", description="\n".join(chunk), color=discord.Color.from_rgb(52, 152, 219))
         embed.set_footer(text=f"عدد الإداريين: {len(entries)} | تم تحديث الأسماء: {updated} | الصفحة {page}/{len(chunks)}")
         await ctx.send(embed=embed)
 
@@ -2350,14 +2349,14 @@ async def hire_staff_cmd(ctx, member: discord.Member, *, identity_number: str):
 
     current_nick = member.display_name
     clean_name = current_nick
-    if "NZM |" in clean_name:
-        clean_name = clean_name.replace("NZM |", "").strip()
-    elif clean_name.startswith("NZM"):
+    if "XLM |" in clean_name:
+        clean_name = clean_name.replace("XLM |", "").strip()
+    elif clean_name.startswith("XLM"):
         clean_name = clean_name[3:].strip()
 
     identity_value = int(re.search(r"\d+", identity_number).group()) if re.search(r"\d+", identity_number) else (max([int(v) for v in load_identities().values() if str(v).isdigit()] or [9]) + 1)
     save_identity_for_member(member.id, identity_value)
-    new_nickname = f"NZ ﹝{identity_value}﹞ {clean_name}"
+    new_nickname = f"XL ﹝{identity_value}﹞ {clean_name}"
     if len(new_nickname) > 32:
         new_nickname = new_nickname[:32]
 
@@ -2375,7 +2374,7 @@ async def hire_staff_cmd(ctx, member: discord.Member, *, identity_number: str):
         if roles_to_add:
             await member.add_roles(*roles_to_add, reason=f"توظيف إداري بواسطة الأونر {ctx.author.name}")
 
-        await ctx.send(f"🎉 **مبروك للمطنوخ {member.mention}!** تم توظيفه وتعديل اسمه إلى `{new_nickname}` ونزلت رتب الإدارة الثلاث بنجاح.")
+        await ctx.send(f"🎉 **مبروك للإداري {member.mention}!** تم تعيينه إدارياً وتحديث اسمه إلى `{new_nickname}` وإسناد الرتب الإدارية المطلوبة بنجاح.")
 
         log_channel = guild.get_channel(LOG_CHANNEL_ID)
         if log_channel:
@@ -2388,7 +2387,7 @@ async def hire_staff_cmd(ctx, member: discord.Member, *, identity_number: str):
             await log_channel.send(embed=embed)
 
         try:
-            await member.send(f"🎉 **يا هلا يا الذيب!** تم قبولك وتوظيفك في الإدارة بـ **{guild.name}** وتم تعديل اسمك إلى `{new_nickname}` ونزلت رتبك بنجاح.")
+            await member.send(f"🎉 **مرحباً بك،** تم قبولك وتوظيفك في الإدارة بـ **{guild.name}** وتم تعديل اسمك إلى `{new_nickname}` ونزلت رتبك بنجاح.")
         except:
             pass
 
@@ -2423,13 +2422,13 @@ async def dismiss_slash(interaction: discord.Interaction, member: discord.Member
 
     current_nick = member.display_name
     clean_name = current_nick
-    clean_name = re.sub(r'NZ\s*﹝.*?﹞', '', clean_name).strip()
+    clean_name = re.sub(r'XL\s*﹝.*?﹞', '', clean_name).strip()
     if clean_name.startswith("|"):
         clean_name = clean_name[1:].strip()
-    if "NZM |" in clean_name:
-        clean_name = clean_name.replace("NZM |", "").strip()
+    if "XLM |" in clean_name:
+        clean_name = clean_name.replace("XLM |", "").strip()
 
-    new_nickname = f"NZM | {clean_name}"
+    new_nickname = f"XLM | {clean_name}"
     if len(new_nickname) > 32:
         new_nickname = new_nickname[:32]
 
@@ -2510,7 +2509,7 @@ class ManualPromotionView(discord.ui.View):
 
             success_text = (
                 f"👑 **ترقية إدارية معتمدة وتصفير نقاط شخصية:**\n"
-                f"قام الأدمن/الأونر {self.admin.mention} بترقية المطنوخ {self.target.mention} إلى رتبة `{self.target_role.name}` ضمن **{self.role_category_name}**!\n"
+                f"قام الأدمن/الأونر {self.admin.mention} بترقية الإداري {self.target.mention} إلى رتبة `{self.target_role.name}` ضمن **{self.role_category_name}**!\n"
                 f"🔄 **ملاحظة:** تم تصفير نقاطه الشخصية لانطلاق تحدٍ جديد، ونقاط فريقه (التيم) محفوظة بالكامل."
             )
             
@@ -2541,7 +2540,7 @@ class ManualPromotionView(discord.ui.View):
                     print(f"تعذر إرسال رسالة الترقية الخاصة للأونر {owner_id}: {e}")
 
             try:
-                await self.target.send(f"🎉 **يا هلا يا الذيب!** تم ترقيتك في سيرفر **{guild.name}** إلى رتبة `{self.target_role.name}` بمعية الإدارة العليا.")
+                await self.target.send(f"🎉 **مرحباً بك،** تم ترقيتك في سيرفر **{guild.name}** إلى رتبة `{self.target_role.name}` بمعية الإدارة العليا.")
             except:
                 pass
 
@@ -2568,7 +2567,7 @@ class ManualPromotionView(discord.ui.View):
 @bot.command(name="ترقية", aliases=["promote"])
 async def manual_promote_cmd(ctx, member: discord.Member):
     if not is_admin_or_owner(ctx):
-        await ctx.send("❌ عذراً يا الحبيب، هذا الأمر مخصص للأدمنستريتر والأونرات فقط!", delete_after=5)
+        await ctx.send("❌ عذراً، هذا الأمر مخصص للمسؤولين المخولين فقط.", delete_after=5)
         return
 
     guild = ctx.guild
@@ -2595,7 +2594,7 @@ async def manual_promote_cmd(ctx, member: discord.Member):
     embed = discord.Embed(
         title="⚠️ | تأكيد طلب الترقية الإدارية",
         description=(
-            f"يا هلا بالمطنوخ {ctx.author.mention}.\n\n"
+            f"مرحباً {ctx.author.mention}.\n\n"
             f"أنت على وشك ترقية العضو: {member.mention}\n"
             f"الرتبة القادمة: `{target_role.name}` ضمن **{role_category_name}**.\n\n"
             f"❓ **هل تم أخذ الإذن من مسؤول الإدارة؟**"
@@ -2603,7 +2602,7 @@ async def manual_promote_cmd(ctx, member: discord.Member):
         color=discord.Color.from_rgb(241, 196, 15),
         timestamp=discord.utils.utcnow()
     )
-    embed.set_footer(text="منتدى النظيم | نظام اعتمادات الترقيات الآمن")
+    embed.set_footer(text="منتدى اكسل | نظام اعتمادات الترقيات الآمن")
 
     view = ManualPromotionView(admin=ctx.author, target=member, target_role=target_role, role_category_name=role_category_name)
     try: await ctx.message.delete()
@@ -2615,17 +2614,17 @@ async def penalties_cmd(ctx):
     embed = discord.Embed(
         title="⚠️ | تنبيه نظام الإدارة وسهولة العقوبات",
         description=(
-            "يا هلا ومرحبابك يا المطنوخ.\n\n"
+            "مرحباً بك.\n\n"
             "جميع أوامر العقوبات صارت مبسطة وسريعة **عبر أوامر السلاش (Slash Commands)** لتكون واضحة وفورية:\n\n"
             "🔹 **1. `/تحذير`** - لتسجيل تحذير رسمي على العضو.\n"
             "🔹 **2. `/تايم_أوت`** - لكتم العضو بالدقائق المحددة.\n"
             "🔹 **3. `/حرمان`** - لحرمان العضو مؤقتاً من رتبه مع حفظها وإرجاعها تلقائياً.\n"
             "🔹 **4. `/اعفاء`** - لرفع الحرمان عن العضو وإرجاع رتبه السابقة فوراً.\n\n"
-            "فقط اكتب `/` في الشات واختر الأمر بكل سهولة يا وحش! 🚀"
+            "اكتب `/` في المحادثة، ثم اختر الأمر المطلوب من القائمة."
         ),
         color=discord.Color.from_rgb(241, 196, 15)
     )
-    embed.set_footer(text="منتدى النظيم | النظام الإداري الموحد")
+    embed.set_footer(text="منتدى اكسل | النظام الإداري الموحد")
     try: await ctx.message.delete()
     except: pass
     await ctx.send(embed=embed, delete_after=15)
@@ -2633,10 +2632,10 @@ async def penalties_cmd(ctx):
 @bot.command(name="حذف", aliases=["delete", "del"])
 async def delete_channel_cmd(ctx):
     if not has_owner_or_control_role(ctx.author):
-        await ctx.send("❌ عذراً يا الحبيب، أمر الحذف مخصص للأونرات فقط!", delete_after=5)
+        await ctx.send("❌ عذراً، أمر الحذف مخصص للمالكين المخولين فقط.", delete_after=5)
         return
     try:
-        await ctx.send("💥 جاري حذف الروم يا طويل العمر...")
+        await ctx.send("💥 جارٍ حذف القناة...")
         await asyncio.sleep(1)
         await ctx.channel.delete(reason=f"حذف الروم بأمر الأونر")
     except Exception as e:
@@ -2644,7 +2643,7 @@ async def delete_channel_cmd(ctx):
 
 @bot.command(name="اونر", aliases=["owner"])
 async def owner_call_cmd(ctx):
-    required_staff_role_id = 1545520633939624006
+    required_staff_role_id = 1583896258660270260
     has_staff_role = any(role.id == required_staff_role_id for role in ctx.author.roles)
 
     if not has_staff_role and not is_admin_or_owner(ctx):
@@ -2656,7 +2655,7 @@ async def owner_call_cmd(ctx):
     try: await ctx.message.delete()
     except: pass
 
-    target_role_id = 1567062184004026488
+    target_role_id = 1583896239471075540
     role = ctx.guild.get_role(target_role_id)
     role_mention = role.mention if role else f"<@&{target_role_id}>"
 
@@ -2673,7 +2672,7 @@ async def owner_call_cmd(ctx):
             color=discord.Color.from_rgb(231, 76, 60),
             timestamp=discord.utils.utcnow()
         )
-        embed.set_footer(text="منتدى النظيم | نداء الأونرات السريع")
+        embed.set_footer(text="منتدى اكسل | نداء الأونرات السريع")
         await ctx.send(content=role_mention, embed=embed)
     else:
         embed = discord.Embed(
@@ -2682,13 +2681,13 @@ async def owner_call_cmd(ctx):
             color=discord.Color.from_rgb(241, 196, 15),
             timestamp=discord.utils.utcnow()
         )
-        embed.set_footer(text="منتدى النظيم | نداء الأونرات السريع")
+        embed.set_footer(text="منتدى اكسل | نداء الأونرات السريع")
         await ctx.send(content=role_mention, embed=embed)
 
 @bot.command(name="فعاليات", aliases=["فعالية"])
 async def events_panel_command(ctx):
     if not has_owner_or_control_role(ctx.author):
-        await ctx.send("❌ هذا الأمر مخصص للأونرات فقط يا الذيب!", delete_after=5)
+        await ctx.send("❌ هذا الأمر مخصص للمالكين المخولين فقط.", delete_after=5)
         return
 
     try: await ctx.message.delete()
@@ -2697,13 +2696,13 @@ async def events_panel_command(ctx):
     embed = discord.Embed(
         title="🎉 | لوحة إدارة وتحكم الفعاليات الإدارية",
         description=(
-            "أهلاً بك يا الحاكم ريان.\n\n"
+            "مرحباً بك.\n\n"
             "من خلال هذه اللوحة، يمكنك بدء فعالية إدارية جديدة وتحديد (نوع النشاط، إجمالي النقاط، المدة، والعنوان) عبر زر الإعدادات أدناه بكل سهولة وسرعة! 🚀"
         ),
         color=discord.Color.from_rgb(241, 196, 15),
         timestamp=discord.utils.utcnow()
     )
-    embed.set_footer(text="منتدى النظيم | لوحة الفعاليات المركزية")
+    embed.set_footer(text="منتدى اكسل | لوحة الفعاليات المركزية")
     await ctx.send(embed=embed, view=StartEventPanelView())
 
 @tasks.loop(minutes=1)
@@ -2775,7 +2774,7 @@ async def on_ready():
         print(f"✅ تم مزامنة {len(synced)} أمر سلاش عربي بنجاح!")
     except Exception as e:
         print(f"❌ خطأ في مزامنة أوامر السلاش: {e}")
-    print(f"🚀 [بوت منتدى النظيم شغّال بنجاح تام] باسم: {bot.user}")
+    print(f"🚀 [بوت منتدى اكسل يعمل بنجاح] باسم: {bot.user}")
 
 @bot.tree.command(name="أداء", description="عرض تقارير أداء ومقارنة الفرق ونقاطهم وعدد ترقياتهم")
 async def performance_slash(interaction: discord.Interaction):
@@ -2787,7 +2786,7 @@ async def performance_slash(interaction: discord.Interaction):
 @bot.command(name="تيمات", aliases=["teams_panel"])
 async def teams_panel_cmd(ctx):
     if not has_owner_or_control_role(ctx.author):
-        await ctx.send("❌ عذراً يا الحبيب، هذه القائمة مخصصة للأونرات فقط!", delete_after=5)
+        await ctx.send("❌ عذراً، هذه القائمة مخصصة للمالكين المخولين فقط.", delete_after=5)
         return
     try: await ctx.message.delete()
     except: pass
@@ -2799,9 +2798,9 @@ async def teams_panel_cmd(ctx):
     t2_name = t2_role.name if t2_role else "التيم الثاني"
 
     embed = discord.Embed(
-        title="⚔️ | لوحة إدارة وتحكم تيمات منتدى النظيم",
+        title="⚔️ | لوحة إدارة وتحكم تيمات منتدى اكسل",
         description=(
-            f"أهلاً بك يا الحاكم ريان. من خلال هذه اللوحة التفاعلية يمكنك إدارة نقاط الفريقين بكل سهولة:\n\n"
+            f"مرحباً بك. من خلال هذه اللوحة التفاعلية يمكنك إدارة نقاط الفريقين بكل سهولة:\n\n"
             f"🔹 **التيم الأول:** `{t1_name}`\n"
             f"🔹 **التيم الثاني:** `{t2_name}`\n\n"
             f"👇 **اختر الإجراء المناسب للأزرار بالأسفل:**"
@@ -2809,7 +2808,7 @@ async def teams_panel_cmd(ctx):
         color=discord.Color.from_rgb(241, 196, 15),
         timestamp=discord.utils.utcnow()
     )
-    embed.set_footer(text="لوحة تحكم الأونر الخاصة | منتدى النظيم")
+    embed.set_footer(text="لوحة تحكم الأونر الخاصة | منتدى اكسل")
     await ctx.send(embed=embed, view=TeamsControlView())
 
 @bot.tree.command(name="تحذير", description="[عقوبة سريعة] تطبيق تحذير إداري رسمي على عضو")
@@ -2942,7 +2941,7 @@ async def ban_slash(interaction: discord.Interaction, member: discord.Member, du
 @app_commands.describe(member="اختر العضو المراد إعفاؤه")
 async def unban_slash(interaction: discord.Interaction, member: discord.Member):
     if not is_admin_or_owner(interaction) and not any(r.id in ALLOWED_ROLE_IDS for r in interaction.user.roles):
-        return await interaction.response.send_message("❌ ما عندك صلاحية لتنفيذ أمر الإعفاء يا الغالي!", ephemeral=True)
+        return await interaction.response.send_message("❌ ما عندك صلاحية لتنفيذ أمر الإعفاء !", ephemeral=True)
 
     guild = interaction.guild
     guild_id_str = str(guild.id)
@@ -3041,7 +3040,7 @@ async def points_slash(interaction: discord.Interaction, member: discord.Member 
     req_pts, rem_pts, percent, bar = await get_promotion_progress(target, pts)
 
     embed = discord.Embed(
-        title=f"✨ | محفظة نقاط المطنوخ",
+        title=f"✨ | رصيد النقاط الإداري",
         description=f"العضو: {target.mention}\n\n"
                     f"💳 **الرصيد الحالي:** `{pts}` نقطة\n"
                     f"🎯 **الهدف القادم:** `{req_pts}` نقطة\n"
@@ -3051,7 +3050,7 @@ async def points_slash(interaction: discord.Interaction, member: discord.Member 
         timestamp=discord.utils.utcnow()
     )
     embed.set_thumbnail(url=target.display_avatar.url)
-    embed.set_footer(text="منتدى النظيم | قسم الرقابة الإدارية")
+    embed.set_footer(text="منتدى اكسل | قسم الرقابة الإدارية")
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
 @bot.command(name="أداء", aliases=["performance", "teams"])
@@ -3062,7 +3061,7 @@ async def performance_cmd(ctx):
 
 @bot.command(name="نظام")
 async def promotion_system_cmd(ctx):
-    embed = discord.Embed(title="NZ | نظام الترقيات والنقاط الإدارية", color=discord.Color.from_rgb(52, 152, 219))
+    embed = discord.Embed(title="XL | نظام الترقيات والنقاط الإدارية", color=discord.Color.from_rgb(52, 152, 219))
     rank_lines = []
     for i, rank in enumerate(PROMOTION_ROLES):
         if i + 1 < len(PROMOTION_ROLES):
@@ -3076,14 +3075,14 @@ async def promotion_system_cmd(ctx):
     embed.add_field(name="سلم الرتب", value="\n".join(rank_lines), inline=False)
     embed.add_field(name="النقاط المكتسبة", value="إغلاق تذكرة: **1**\nتحذير إداري: **1**\nتايم أوت: **1**\nحرمان رول: **2**\nقبول تقديم هوية: **1**", inline=False)
     embed.add_field(name="آلية الترقية", value="تُصفّر نقاط الإداري إلى **0** بعد كل ترقية، ولا تنتقل النقاط الزائدة للمرحلة التالية. الترقية الآلية تعتمد على بلوغ الحد المطلوب، أما الترقية اليدوية فتتطلب اعتماد المسؤولين. وتبقى الترقية خاضعة للالتزام والنشاط والتقييم وعدم استغلال نظام النقاط.", inline=False)
-    embed.set_footer(text="منتدى النظيم | نظام الإدارة")
+    embed.set_footer(text="منتدى اكسل | نظام الإدارة")
     await ctx.send(embed=embed)
 
 @bot.command(name="help", aliases=["مساعدة", "الأوامر", "اوامر"])
 async def help_command(ctx):
     embed = discord.Embed(
-        title="⚔️ | لوحة التحكم وأوامر منتدى النظيم الخارقة",
-        description="يا هلا ومرحبابك يا ريس! هذي قائمة الأوامر والأنظمة كاملة:",
+        title="⚔️ | لوحة التحكم والأوامر الإدارية – منتدى اكسل",
+        description="مرحباً بك. فيما يلي قائمة الأوامر والأنظمة المتاحة:",
         color=discord.Color.from_rgb(241, 196, 15),
         timestamp=discord.utils.utcnow()
     )
@@ -3144,7 +3143,7 @@ async def remove_role(ctx, member: discord.Member, role: discord.Role):
 
 @bot.command(name="إغلاق", aliases=["اغلاق", "close"])
 async def close(ctx):
-    await ctx.send("⚠️ **الإغلاق يكون عن طريق زر التكت فقط يا الذيب!**")
+    await ctx.send("⚠️ **يجب إغلاق التذكرة باستخدام زر الإغلاق المخصص فقط.**")
 
 @bot.command(name="بروفايل", aliases=["profile", "stats"])
 async def profile(ctx, member: discord.Member = None):
@@ -3159,7 +3158,7 @@ async def profile(ctx, member: discord.Member = None):
 
     embed = discord.Embed(
         title=f"🛡️ | السجل الإداري السيادي لـ {target.name}",
-        description=f"إليك تفاصيل أداء وحالة المطنوخ الإدارية داخل سيرفر منتدى النظيم.",
+        description=f"فيما يلي تفاصيل الأداء والحالة الإدارية للعضو في منتدى اكسل.",
         color=discord.Color.from_rgb(241, 196, 15),
         timestamp=discord.utils.utcnow()
     )
@@ -3167,13 +3166,13 @@ async def profile(ctx, member: discord.Member = None):
     
     embed.add_field(name="📊 إجمالي النقاط", value=f"`{pts}` / `{req_pts}` نقطة للترقية", inline=True)
     embed.add_field(name="📈 نسبة التقدم", value=f"`{percent}%`\n{bar}", inline=False)
-    embed.add_field(name="🎯 المتبقي للترقية", value=f"باقي لك **{rem_pts}** نقطة وتوصل رتبتك التالية يا وحش!", inline=False)
+    embed.add_field(name="🎯 المتبقي للترقية", value=f"يتبقى **{rem_pts}** نقطة للوصول إلى الرتبة التالية.", inline=False)
     
     embed.add_field(name="👑 عدد الترقيات", value=f"`{user_info.get('total_promotions', 0)}` مرة", inline=True)
     embed.add_field(name="🎫 التكتات", value=f"`{user_info.get('tickets', 0)}`", inline=True)
     embed.add_field(name="🪪 الهويات", value=f"`{user_info.get('identities', 0)}`", inline=True)
     
-    embed.set_footer(text="منتدى النظيم | نظام الأداء الإداري الموحد", icon_url=ctx.guild.icon.url if ctx.guild and ctx.guild.icon else None)
+    embed.set_footer(text="منتدى اكسل | نظام الأداء الإداري الموحد", icon_url=ctx.guild.icon.url if ctx.guild and ctx.guild.icon else None)
     await ctx.send(embed=embed)
 
 @bot.command(name="نقاط", aliases=["points"])
@@ -3186,7 +3185,7 @@ async def points(ctx, member: discord.Member = None):
     req_pts, rem_pts, percent, bar = await get_promotion_progress(target, pts)
 
     embed = discord.Embed(
-        title=f"✨ | محفظة نقاط المطنوخ",
+        title=f"✨ | رصيد النقاط الإداري",
         description=f"العضو: {target.mention}\n\n"
                     f"💳 **الرصيد الحالي:** `{pts}` نقطة\n"
                     f"🎯 **الهدف القادم:** `{req_pts}` نقطة\n"
@@ -3196,7 +3195,7 @@ async def points(ctx, member: discord.Member = None):
         timestamp=discord.utils.utcnow()
     )
     embed.set_thumbnail(url=target.display_avatar.url)
-    embed.set_footer(text="منتدى النظيم | قسم الرقابة الإدارية")
+    embed.set_footer(text="منتدى اكسل | قسم الرقابة الإدارية")
     await ctx.send(embed=embed)
 
 @bot.command(name="إضافة_نقاط", aliases=["addpoints"])
@@ -3238,7 +3237,7 @@ async def resetpoints(ctx, member: discord.Member):
 @bot.command(name="تصفير_الكل")
 async def reset_all_points(ctx):
     # صلاحية حصرية للحاكم ريان — لا تعتمد على OWNER_IDS أو صلاحيات السيرفر.
-    if ctx.author.id != 391638472022163456:
+    if ctx.author.id not in OWNER_IDS:
         return await ctx.send("❌ هذا الأمر مخصص للحاكم ريان فقط.")
 
     data = load_data()
