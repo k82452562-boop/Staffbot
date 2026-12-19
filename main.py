@@ -532,7 +532,7 @@ def build_vote_message_text(host: discord.abc.User, citizen_req: str, military_r
     mention_2 = f"<@&{ROLEPLAY_MENTION_2_ID}>"
     return (
         "╭━━━━━━━━━━━━━━━━━━━━━━╮\n"
-        "🎮 تـصـويـت رتـب مـنـتـدى الـنـظـيـم\n"
+        "🎮 تـصـويـت  مـنـتـدى اكسل\n"
         "╰━━━━━━━━━━━━━━━━━━━━━━╯\n\n"
         f"الهوست : {host.mention}\n\n"
         "✅ مواطن\n"
