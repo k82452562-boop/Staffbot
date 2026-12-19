@@ -41,7 +41,7 @@ TEAM_2_ROLE_ID = 0  # نظام التيم ملغي
 
 LOG_CHANNEL_ID = 1583896719622414488
 NOTIFICATION_CHANNEL_ID = 0   
-TICKET_LOG_CHANNEL_ID = 1583896719622414488  
+TICKET_LOG_CHANNEL_ID = 1583896767957704814  
 BAN_MODEL_CHANNEL_ID = 1583896698835439758
 TIMEOUT_MODEL_CHANNEL_ID = 1583896660189257888
 APPLY_SUBMIT_CHANNEL_ID = 0   
@@ -1945,7 +1945,7 @@ async def on_message(message):
         raw_name = message.content.strip()
 
         if raw_name:
-            new_nickname = f"XLM | {raw_name}"
+            new_nickname = f"XL | {raw_name}"
             if len(new_nickname) > 32:
                 new_nickname = new_nickname[:32]
 
@@ -2311,7 +2311,7 @@ def get_or_assign_identity(member: discord.Member):
 
 def format_identity_nickname(member: discord.Member, number: int):
     name = re.sub(r"XL\s*﹝\d+﹞\s*", "", member.display_name, flags=re.IGNORECASE).strip()
-    name = re.sub(r"^XLM\s*\|\s*", "", name, flags=re.IGNORECASE).strip()
+    name = re.sub(r"^XL\s*\|\s*", "", name, flags=re.IGNORECASE).strip()
     prefix = f"XL ﹝{number}﹞"
     return (prefix + (" " + name if name else ""))[:32]
 
@@ -2366,9 +2366,9 @@ async def hire_staff_cmd(ctx, member: discord.Member, *, identity_number: str):
 
     current_nick = member.display_name
     clean_name = current_nick
-    if "XLM |" in clean_name:
-        clean_name = clean_name.replace("XLM |", "").strip()
-    elif clean_name.startswith("XLM"):
+    if "XL |" in clean_name:
+        clean_name = clean_name.replace("XL |", "").strip()
+    elif clean_name.startswith("XL"):
         clean_name = clean_name[3:].strip()
 
     identity_value = int(re.search(r"\d+", identity_number).group()) if re.search(r"\d+", identity_number) else (max([int(v) for v in load_identities().values() if str(v).isdigit()] or [9]) + 1)
@@ -2442,10 +2442,10 @@ async def dismiss_slash(interaction: discord.Interaction, member: discord.Member
     clean_name = re.sub(r'XL\s*﹝.*?﹞', '', clean_name).strip()
     if clean_name.startswith("|"):
         clean_name = clean_name[1:].strip()
-    if "XLM |" in clean_name:
-        clean_name = clean_name.replace("XLM |", "").strip()
+    if "XL |" in clean_name:
+        clean_name = clean_name.replace("XL |", "").strip()
 
-    new_nickname = f"XLM | {clean_name}"
+    new_nickname = f"XL | {clean_name}"
     if len(new_nickname) > 32:
         new_nickname = new_nickname[:32]
 
