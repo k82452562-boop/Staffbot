@@ -3569,31 +3569,52 @@ class TicketPanelView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None); self.add_item(TicketOpenSelect())
 
-class TicketCategoryModal(discord.ui.Modal, title="إضافة / تعديل قسم"):
-    key = discord.ui.TextInput(label="معرّف القسم (إنجليزي)", placeholder="support", max_length=30)
-    name = discord.ui.TextInput(label="اسم القسم", max_length=80)
+def ticket_make_key(name, categories):
+    """Create a stable internal key automatically; admins never type IDs/keys."""
+    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:24]
+    if not base:
+        base = f"section-{int(time.time())}"
+    key = base
+    n = 2
+    while key in categories:
+        key = f"{base[:20]}-{n}"
+        n += 1
+    return key
+
+class TicketCategoryModal(discord.ui.Modal, title="إضافة قسم تذاكر"):
+    name = discord.ui.TextInput(label="اسم القسم", max_length=80, placeholder="مثال: الدعم الفني")
     description = discord.ui.TextInput(label="الوصف الظاهر للعضو", required=False, style=discord.TextStyle.paragraph, max_length=1000)
     emoji = discord.ui.TextInput(label="الإيموجي (اختياري)", required=False, max_length=30)
+    def __init__(self, edit_key=None):
+        super().__init__(title="تعديل قسم تذاكر" if edit_key else "إضافة قسم تذاكر")
+        self.edit_key = edit_key
+        if edit_key:
+            item = ticket_cfg()["categories"].get(edit_key, {})
+            self.name.default = item.get("name", "")
+            self.description.default = item.get("description", "")
+            self.emoji.default = item.get("emoji", "")
     async def on_submit(self, interaction):
-        key = str(self.key).strip().lower()
-        if not key or not key.replace("_", "").replace("-", "").isalnum():
-            return await interaction.response.send_message("استخدم معرّفاً إنجليزياً بسيطاً للقسم.", ephemeral=True)
-        cfg = ticket_cfg(); old = cfg["categories"].get(key, {})
+        cfg = ticket_cfg()
+        key = self.edit_key or ticket_make_key(str(self.name).strip(), cfg["categories"])
+        old = cfg["categories"].get(key, {})
         cfg["categories"][key] = {
-            **old, "name": str(self.name).strip(), "description": str(self.description).strip(),
-            "emoji": str(self.emoji).strip(), "staff_role_ids": old.get("staff_role_ids", []),
-            "category_channel_id": old.get("category_channel_id", 0), "enabled": old.get("enabled", True)
+            **old,
+            "name": str(self.name).strip(),
+            "description": str(self.description).strip(),
+            "emoji": str(self.emoji).strip(),
+            "staff_role_ids": old.get("staff_role_ids", []),
+            "category_channel_id": old.get("category_channel_id", 0),
+            "enabled": old.get("enabled", True),
         }
         save_json(TICKETS_CONFIG_FILE, cfg)
         await interaction.response.send_message(
-            f"تم حفظ بيانات **{self.name}**. اختر الآن رتب الإدارة والكاتجوري من القوائم أدناه.",
-            view=TicketCategorySettingsView(key), ephemeral=True
-        )
+            f"تم حفظ القسم **{self.name}**. اختر رتب الإدارة والكاتجوري من القوائم التالية:",
+            view=TicketCategorySettingsView(key), ephemeral=True)
 
 class TicketCategoryRoleSelect(discord.ui.RoleSelect):
     def __init__(self, key):
         self.key = key
-        super().__init__(placeholder="اختر رتب الإدارة لهذا القسم", min_values=1, max_values=10)
+        super().__init__(placeholder="① اختر رتب الإدارة المسؤولة عن القسم", min_values=1, max_values=10)
     async def callback(self, interaction):
         cfg = ticket_cfg()
         if self.key not in cfg["categories"]:
@@ -3605,7 +3626,7 @@ class TicketCategoryRoleSelect(discord.ui.RoleSelect):
 class TicketCategoryChannelSelect(discord.ui.ChannelSelect):
     def __init__(self, key):
         self.key = key
-        super().__init__(placeholder="اختر كاتجوري إنشاء هذا القسم", channel_types=[discord.ChannelType.category], min_values=1, max_values=1)
+        super().__init__(placeholder="② اختر كاتجوري إنشاء تذاكر هذا القسم", channel_types=[discord.ChannelType.category], min_values=1, max_values=1)
     async def callback(self, interaction):
         cfg = ticket_cfg()
         if self.key not in cfg["categories"]:
@@ -3620,6 +3641,35 @@ class TicketCategorySettingsView(discord.ui.View):
         self.add_item(TicketCategoryRoleSelect(key))
         self.add_item(TicketCategoryChannelSelect(key))
 
+class TicketCategoryPicker(discord.ui.Select):
+    def __init__(self, action):
+        self.action = action
+        cats = ticket_cfg().get("categories", {})
+        opts = [discord.SelectOption(label=v.get("name", k)[:100], value=k, description=(v.get("description") or "إعدادات القسم")[:100]) for k,v in list(cats.items())[:25]]
+        if not opts:
+            opts = [discord.SelectOption(label="لا توجد أقسام", value="__none__", description="أضف قسماً أولاً")]
+        super().__init__(placeholder="اختر القسم من القائمة", min_values=1, max_values=1, options=opts)
+    async def callback(self, interaction):
+        key = self.values[0]
+        if key == "__none__":
+            return await interaction.response.send_message("لا توجد أقسام حالياً. استخدم زر إضافة قسم.", ephemeral=True)
+        cfg = ticket_cfg()
+        if key not in cfg["categories"]:
+            return await interaction.response.send_message("القسم غير موجود، افتح لوحة الإدارة مجدداً.", ephemeral=True)
+        if self.action == "edit":
+            await interaction.response.send_modal(TicketCategoryModal(edit_key=key))
+        elif self.action == "configure":
+            await interaction.response.send_message(f"إعدادات **{cfg['categories'][key].get('name', key)}**:", view=TicketCategorySettingsView(key), ephemeral=True)
+        elif self.action == "delete":
+            del cfg["categories"][key]
+            save_json(TICKETS_CONFIG_FILE, cfg)
+            await interaction.response.send_message("تم حذف القسم. استخدم `.بانل_التذاكر` لنشر اللوحة المحدثة.", ephemeral=True)
+
+class TicketCategoryPickerView(discord.ui.View):
+    def __init__(self, action):
+        super().__init__(timeout=180)
+        self.add_item(TicketCategoryPicker(action))
+
 class TicketGlobalChannelSelect(discord.ui.ChannelSelect):
     def __init__(self, config_key, placeholder):
         self.config_key = config_key
@@ -3632,65 +3682,74 @@ class TicketGlobalChannelSelect(discord.ui.ChannelSelect):
 class TicketGlobalSettingsView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=300)
-        self.add_item(TicketGlobalChannelSelect("panel_channel_id", "اختر روم نشر لوحة التذاكر"))
-        self.add_item(TicketGlobalChannelSelect("log_channel_id", "اختر روم لوقات التذاكر"))
+        self.add_item(TicketGlobalChannelSelect("panel_channel_id", "① اختر روم نشر لوحة التذاكر"))
+        self.add_item(TicketGlobalChannelSelect("log_channel_id", "② اختر روم لوقات التذاكر"))
 
 class TicketConfigView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=300)
-    @discord.ui.button(label="إضافة / تعديل قسم", style=discord.ButtonStyle.primary)
-    async def category(self, interaction, button):
-        if not has_owner_or_control_role(interaction.user) and not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("هذه اللوحة للمالكين والإدارة العليا فقط.", ephemeral=True)
+    async def interaction_check(self, interaction):
+        if has_owner_or_control_role(interaction.user) or interaction.user.guild_permissions.administrator:
+            return True
+        await interaction.response.send_message("هذه اللوحة للإدارة المخولة فقط.", ephemeral=True)
+        return False
+    @discord.ui.button(label="إضافة قسم جديد", style=discord.ButtonStyle.success, row=0)
+    async def add_category(self, interaction, button):
         await interaction.response.send_modal(TicketCategoryModal())
-    @discord.ui.button(label="اختيار رومات اللوحة واللوقات", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label="تعديل قسم", style=discord.ButtonStyle.primary, row=0)
+    async def edit_category(self, interaction, button):
+        await interaction.response.send_message("اختر القسم الذي تريد تعديله:", view=TicketCategoryPickerView("edit"), ephemeral=True)
+    @discord.ui.button(label="إعداد رتب و كاتجوري القسم", style=discord.ButtonStyle.secondary, row=1)
+    async def configure_category(self, interaction, button):
+        await interaction.response.send_message("اختر القسم:", view=TicketCategoryPickerView("configure"), ephemeral=True)
+    @discord.ui.button(label="حذف قسم", style=discord.ButtonStyle.danger, row=1)
+    async def delete_category(self, interaction, button):
+        await interaction.response.send_message("اختر القسم الذي تريد حذفه:", view=TicketCategoryPickerView("delete"), ephemeral=True)
+    @discord.ui.button(label="اختيار رومات اللوحة واللوقات", style=discord.ButtonStyle.secondary, row=2)
     async def settings(self, interaction, button):
-        if not has_owner_or_control_role(interaction.user) and not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("غير مصرح.", ephemeral=True)
         await interaction.response.send_message("اختر الرومات من القوائم:", view=TicketGlobalSettingsView(), ephemeral=True)
-    @discord.ui.button(label="نشر لوحة التذاكر", style=discord.ButtonStyle.success)
-    async def publish(self, interaction, button):
-        if not has_owner_or_control_role(interaction.user) and not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message("غير مصرح.", ephemeral=True)
-        await interaction.response.defer(ephemeral=True, thinking=True)
-        cfg = ticket_cfg(); ch = interaction.guild.get_channel(int(cfg.get("panel_channel_id", 0) or 0))
-        if not ch:
-            return await interaction.followup.send("حدد روم لوحة التذاكر أولاً من خيار اختيار الرومات.", ephemeral=True)
-        embed = discord.Embed(title=cfg.get("panel_title"), description=cfg.get("panel_description"), color=discord.Color.blurple())
-        if cfg.get("show_guild_icon") and interaction.guild.icon:
-            embed.set_thumbnail(url=interaction.guild.icon.url)
-        try:
-            await ch.send(embed=embed, view=TicketPanelView())
-        except discord.Forbidden:
-            return await interaction.followup.send("ما عندي صلاحية إرسال الرسائل أو تضمين الروابط في روم لوحة التذاكر.", ephemeral=True)
-        except discord.HTTPException as exc:
-            return await interaction.followup.send(f"تعذر نشر لوحة التذاكر: {exc}", ephemeral=True)
-        await interaction.followup.send(f"تم نشر اللوحة في {ch.mention}.", ephemeral=True)
-    @discord.ui.button(label="حذف قسم", style=discord.ButtonStyle.danger)
-    async def remove(self, interaction, button):
-        await interaction.response.send_modal(TicketRemoveCategoryModal())
-    @discord.ui.button(label="إظهار / إخفاء صورة السيرفر", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(label="إظهار / إخفاء صورة السيرفر", style=discord.ButtonStyle.secondary, row=2)
     async def icon(self, interaction, button):
         cfg = ticket_cfg(); cfg["show_guild_icon"] = not cfg.get("show_guild_icon", True)
         save_json(TICKETS_CONFIG_FILE, cfg)
         await interaction.response.send_message(f"صورة السيرفر: {'مفعلة' if cfg['show_guild_icon'] else 'مخفية'}.", ephemeral=True)
 
-class TicketRemoveCategoryModal(discord.ui.Modal, title="حذف قسم تذاكر"):
-    key = discord.ui.TextInput(label="معرّف القسم")
-    async def on_submit(self, interaction):
-        cfg = ticket_cfg(); key = str(self.key).strip()
-        if key not in cfg["categories"]:
-            return await interaction.response.send_message("القسم غير موجود.", ephemeral=True)
-        del cfg["categories"][key]; save_json(TICKETS_CONFIG_FILE, cfg)
-        await interaction.response.send_message("تم حذف القسم. أعد نشر اللوحة لتحديث القائمة.", ephemeral=True)
-
 @bot.command(name="ادارة_تذاكر")
 async def ticket_admin_command(ctx):
     if not has_owner_or_control_role(ctx.author) and not ctx.author.guild_permissions.administrator:
         return await ctx.send("❌ هذا الأمر مخصص لإدارة السيرفر المخولة.")
-    cfg=ticket_cfg(); embed=discord.Embed(title="⚙️ إدارة نظام التذاكر",description="إدارة الأقسام والرتب والرومات والرسائل من هنا. أضف الأقسام أولاً ثم اضبط الإعدادات وانشر اللوحة.",color=discord.Color.blurple())
-    embed.add_field(name="الأقسام الحالية",value="\n".join(f"• **{v.get('name',k)}** (`{k}`) — {'مفعل' if v.get('enabled',True) else 'معطل'}" for k,v in cfg["categories"].items()) or "لا توجد أقسام بعد.",inline=False)
-    await ctx.send(embed=embed,view=TicketConfigView())
+    cfg = ticket_cfg()
+    rows = []
+    for key, item in list(cfg["categories"].items())[:25]:
+        roles = [ctx.guild.get_role(int(rid)) for rid in item.get("staff_role_ids", [])]
+        role_names = ", ".join(r.mention for r in roles if r) or "لم تحدد"
+        cat = ctx.guild.get_channel(int(item.get("category_channel_id", 0) or 0))
+        rows.append(f"• **{item.get('name', key)}** — {'🟢 مفعل' if item.get('enabled', True) else '🔴 معطل'}\n  الرتب: {role_names}\n  الكاتجوري: {cat.name if isinstance(cat, discord.CategoryChannel) else 'لم يحدد'}\n  الوصف: {(item.get('description') or 'بدون وصف')[:120]}")
+    embed = discord.Embed(title="⚙️ إدارة نظام التذاكر", description="أدر الأقسام من القوائم والأزرار. لا تحتاج إلى كتابة أي ID أو معرّف قسم. نشر اللوحة يتم بالأمر `.بانل_التذاكر`.", color=discord.Color.blurple())
+    embed.add_field(name="الأقسام الحالية", value="\n\n".join(rows)[:1024] or "لا توجد أقسام بعد. اضغط إضافة قسم جديد.", inline=False)
+    await ctx.send(embed=embed, view=TicketConfigView())
+
+@bot.command(name="بانل_التذاكر")
+async def ticket_publish_command(ctx):
+    if not has_owner_or_control_role(ctx.author) and not ctx.author.guild_permissions.administrator:
+        return await ctx.send("❌ هذا الأمر مخصص لإدارة السيرفر المخولة.")
+    cfg = ticket_cfg()
+    channel = ctx.guild.get_channel(int(cfg.get("panel_channel_id", 0) or 0))
+    if not channel:
+        return await ctx.send("حدد روم لوحة التذاكر أولاً من `.ادارة_تذاكر` ثم اختيار رومات اللوحة واللوقات.")
+    enabled = [v for v in cfg.get("categories", {}).values() if v.get("enabled", True)]
+    if not enabled:
+        return await ctx.send("لا توجد أقسام مفعلة. أضف الأقسام وفعلها قبل النشر.")
+    embed = discord.Embed(title=cfg.get("panel_title") or "🎫 مركز التذاكر", description=cfg.get("panel_description") or "اختر القسم المناسب من القائمة بالأسفل لفتح تذكرة.", color=discord.Color.blurple())
+    if cfg.get("show_guild_icon", True) and ctx.guild.icon:
+        embed.set_thumbnail(url=ctx.guild.icon.url)
+    try:
+        await channel.send(embed=embed, view=TicketPanelView())
+    except discord.Forbidden:
+        return await ctx.send("لا أملك صلاحية إرسال الرسائل أو تضمين الروابط في روم لوحة التذاكر.")
+    except discord.HTTPException as exc:
+        return await ctx.send(f"تعذر نشر اللوحة: {exc}")
+    await ctx.send(f"✅ تم نشر لوحة التذاكر في {channel.mention}.")
 
 @bot.event
 async def on_raw_message_delete(payload):
