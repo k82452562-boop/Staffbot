@@ -3610,15 +3610,6 @@ class TicketConfigView(discord.ui.View):
     async def settings(self, interaction, button):
         if not has_owner_or_control_role(interaction.user) and not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("غير مصرح.",ephemeral=True)
         await interaction.response.send_modal(TicketConfigModal())
-    @discord.ui.button(label="نشر لوحة التذاكر", style=discord.ButtonStyle.success)
-    async def publish(self, interaction, button):
-        if not has_owner_or_control_role(interaction.user) and not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("غير مصرح.",ephemeral=True)
-        cfg=ticket_cfg(); ch=interaction.guild.get_channel(int(cfg.get("panel_channel_id",0) or 0))
-        if not ch: return await interaction.response.send_message("حدد روم لوحة التذاكر أولاً من الإعدادات.",ephemeral=True)
-        embed=discord.Embed(title=cfg.get("panel_title"),description=cfg.get("panel_description"),color=discord.Color.blurple())
-        if cfg.get("show_guild_icon") and interaction.guild.icon: embed.set_thumbnail(url=interaction.guild.icon.url)
-        await ch.send(embed=embed,view=TicketPanelView())
-        await interaction.response.send_message(f"تم نشر اللوحة في {ch.mention}.",ephemeral=True)
     @discord.ui.button(label="حذف قسم", style=discord.ButtonStyle.danger)
     async def remove(self, interaction, button):
         await interaction.response.send_modal(TicketRemoveCategoryModal())
@@ -3642,6 +3633,38 @@ async def ticket_admin_command(ctx):
     cfg=ticket_cfg(); embed=discord.Embed(title="⚙️ إدارة نظام التذاكر",description="إدارة الأقسام والرتب والرومات والرسائل من هنا. أضف الأقسام أولاً ثم اضبط الإعدادات وانشر اللوحة.",color=discord.Color.blurple())
     embed.add_field(name="الأقسام الحالية",value="\n".join(f"• **{v.get('name',k)}** (`{k}`) — {'مفعل' if v.get('enabled',True) else 'معطل'}" for k,v in cfg["categories"].items()) or "لا توجد أقسام بعد.",inline=False)
     await ctx.send(embed=embed,view=TicketConfigView())
+
+@bot.command(name="بانل_التذاكر")
+async def publish_ticket_panel_command(ctx):
+    """نشر لوحة التذاكر في الروم المحدد من إعدادات التذاكر."""
+    if ctx.guild is None:
+        return await ctx.send("❌ هذا الأمر يعمل داخل السيرفر فقط.")
+    if not has_owner_or_control_role(ctx.author) and not ctx.author.guild_permissions.administrator:
+        return await ctx.send("❌ هذا الأمر مخصص لإدارة السيرفر المخولة.")
+
+    cfg = ticket_cfg()
+    channel_id = int(cfg.get("panel_channel_id", 0) or 0)
+    channel = ctx.guild.get_channel(channel_id)
+    if channel is None:
+        return await ctx.send("❌ حدد روم لوحة التذاكر أولاً من `.ادارة_تذاكر` ثم الإعدادات العامة.")
+
+    embed = discord.Embed(
+        title=cfg.get("panel_title", "مركز خدمة الأعضاء"),
+        description=cfg.get("panel_description", "اختر القسم المناسب من القائمة لفتح تذكرة."),
+        color=discord.Color.blurple(),
+    )
+    if cfg.get("show_guild_icon") and ctx.guild.icon:
+        embed.set_thumbnail(url=ctx.guild.icon.url)
+
+    try:
+        await channel.send(embed=embed, view=TicketPanelView())
+    except discord.Forbidden:
+        return await ctx.send("❌ ما عندي صلاحية إرسال الرسائل أو تضمين الروابط في روم لوحة التذاكر.")
+    except discord.HTTPException as exc:
+        return await ctx.send(f"❌ تعذر نشر لوحة التذاكر بسبب خطأ من Discord: {exc}")
+
+    await ctx.send(f"✅ تم نشر لوحة التذاكر في {channel.mention}.")
+
 
 @bot.event
 async def on_raw_message_delete(payload):
