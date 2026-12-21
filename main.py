@@ -1961,52 +1961,6 @@ async def on_message(message):
             except Exception as e:
                 print(f"خطأ في تعديل الاسم: {e}")
 
-    if message.channel.id == TICKET_LOG_CHANNEL_ID:
-        if message.id in processed_tickets:
-            return
-
-        staff_member = None
-        full_text = ""
-
-        for embed in message.embeds:
-            title_text = embed.title or ""
-            desc_text = embed.description or ""
-            full_text += f"\n{title_text}\n{desc_text}"
-            
-            for field in embed.fields:
-                field_name = field.name or ""
-                field_val = field.value or ""
-                full_text += f"\n{field_name}: {field_val}"
-
-                if "المستلم" in field_name:
-                    user_ids = re.findall(r'(\d{17,19})', field_val)
-                    if user_ids:
-                        possible_staff = message.guild.get_member(int(user_ids[0]))
-                        if possible_staff and not possible_staff.bot:
-                            staff_member = possible_staff
-
-        if not staff_member and "المستلم" in full_text:
-            parts = full_text.split("المستلم")
-            if len(parts) > 1:
-                target_section = parts[1][:150]
-                user_ids = re.findall(r'(\d{17,19})', target_section)
-                if user_ids:
-                    possible_staff = message.guild.get_member(int(user_ids[0]))
-                    if possible_staff and not possible_staff.bot:
-                        staff_member = possible_staff
-
-        if staff_member:
-            processed_tickets.add(message.id)
-            if len(processed_tickets) > 1000:
-                processed_tickets.pop()
-
-            await add_points_direct(
-                message.guild, 
-                staff_member, 
-                1, 
-                "إغلاق تذكرة (تسجيل نقاط المستلم)", 
-                target_type="ticket"
-            )
 
 class ApplyReviewView(discord.ui.View):
     def __init__(self, applicant: discord.Member, guild: discord.Guild):
@@ -3340,6 +3294,397 @@ async def reset_teams_cmd(ctx):
 
     await ctx.send("🔄 **تم تصفير المجموع التنافسي وإحصائيات التكتات والترقيات الأسبوعية للفرق بالكامل!** 🚀")
     await send_unified_log(guild, "🔄 | تصفير تنافس وإحصائيات الفرق", f"قام {ctx.author.mention} بتصفير التنافس وإحصائيات التكتات والترقيات للفرق أسبوعياً.", discord.Color.from_rgb(231, 76, 60))
+
+# ============================================================
+# نظام التذاكر القابل للتخصيص
+# ============================================================
+TICKETS_CONFIG_FILE = "tickets_config.json"
+TICKETS_STATE_FILE = "tickets_state.json"
+TICKETS_TRANSCRIPTS_DIR = "ticket_transcripts"
+
+def ticket_cfg():
+    cfg = load_json(TICKETS_CONFIG_FILE)
+    cfg.setdefault("categories", {})
+    cfg.setdefault("panel_channel_id", 0)
+    cfg.setdefault("log_channel_id", 0)
+    cfg.setdefault("panel_title", "مركز خدمة الأعضاء")
+    cfg.setdefault("panel_description", "اختر القسم المناسب من القائمة لفتح تذكرة.")
+    cfg.setdefault("show_guild_icon", True)
+    cfg.setdefault("welcome_text", "أهلاً بك {user}، اشرح طلبك وسيتم خدمتك من قبل الطاقم المختص.")
+    cfg.setdefault("owner_call_role_id", 0)
+    cfg.setdefault("admin_call_role_id", 0)
+    return cfg
+
+def ticket_states():
+    return load_json(TICKETS_STATE_FILE)
+
+def save_ticket_state(data):
+    save_json(TICKETS_STATE_FILE, data)
+
+def ticket_is_staff(member, category_cfg=None):
+    if member.guild_permissions.administrator or has_owner_or_control_role(member) or member.id in OWNER_IDS:
+        return True
+    role_ids = set()
+    if category_cfg:
+        role_ids.update(int(x) for x in category_cfg.get("staff_role_ids", []) if str(x).isdigit())
+    return any(r.id in role_ids for r in member.roles)
+
+async def ticket_log(guild, title, description, color=discord.Color.blurple()):
+    cfg = ticket_cfg()
+    channel = guild.get_channel(int(cfg.get("log_channel_id", 0) or 0))
+    if channel:
+        embed = discord.Embed(title=title, description=description, color=color, timestamp=discord.utils.utcnow())
+        await channel.send(embed=embed)
+
+async def ticket_close(channel, actor, reason="إغلاق التذكرة"):
+    states = ticket_states()
+    state = states.get(str(channel.id))
+    if not state or state.get("closed"):
+        return False
+    state["closed"] = True
+    state["closed_by"] = actor.id
+    state["closed_at"] = time.time()
+    save_ticket_state(states)
+
+    # تُمنح النقاط للمستلم مرة واحدة فقط، وبنفس دالة النقاط الأصلية.
+    recipient_id = int(state.get("claimed_by", 0) or 0)
+    if recipient_id and not state.get("points_awarded"):
+        staff = channel.guild.get_member(recipient_id)
+        if staff:
+            state["points_awarded"] = True
+            save_ticket_state(states)
+            await add_points_direct(channel.guild, staff, 1, "إغلاق تذكرة (المستلم)", target_type="ticket")
+
+    await ticket_log(channel.guild, "🔒 إغلاق تذكرة", f"الروم: {channel.mention}\nصاحب التذكرة: <@{state.get('user_id')}>\nالمستلم: <@{recipient_id}>\nبواسطة: {actor.mention}\nالسبب: {reason}", discord.Color.red())
+    await ticket_send_transcript(channel, state)
+
+    user = channel.guild.get_member(int(state.get("user_id", 0) or 0))
+    if user:
+        try:
+            view = TicketRatingView(channel.id, user.id)
+            await user.send(f"انتهت تذكرتك في **{channel.guild.name}**. نرجو تقييم الخدمة:", view=view)
+        except Exception:
+            await ticket_log(channel.guild, "تعذر إرسال التقييم", f"لم أتمكن من إرسال رسالة التقييم إلى <@{user.id}> بسبب إعدادات الخاص.", discord.Color.orange())
+
+    for target in channel.overwrites:
+        if isinstance(target, discord.Member) and target.id != recipient_id:
+            try:
+                await channel.set_permissions(target, overwrite=discord.PermissionOverwrite(view_channel=False), reason="إغلاق التذكرة")
+            except Exception:
+                pass
+    try:
+        await channel.edit(name=f"closed-{channel.name}"[:100], reason=reason)
+    except Exception:
+        pass
+    return True
+
+async def ticket_send_transcript(channel, state):
+    import io, html
+    cfg = ticket_cfg()
+    log_channel = channel.guild.get_channel(int(cfg.get("log_channel_id", 0) or 0))
+    if not log_channel:
+        return
+    lines = [f"Transcript: #{channel.name}", f"Guild: {channel.guild.name}", f"Ticket owner ID: {state.get('user_id')}", f"Claimed by ID: {state.get('claimed_by')}", "", "=== Messages ==="]
+    try:
+        async for msg in channel.history(limit=None, oldest_first=True):
+            stamp = msg.created_at.strftime("%Y-%m-%d %H:%M:%S UTC")
+            lines.append(f"[{stamp}] {msg.author} ({msg.author.id}): {msg.content}")
+            for attachment in msg.attachments:
+                lines.append(f"[ATTACHMENT] {attachment.filename}: {attachment.url}")
+            for embed in msg.embeds:
+                lines.append(f"[EMBED] {embed.title or ''} | {embed.description or ''}")
+    except Exception as exc:
+        lines.append(f"[ERROR READING HISTORY] {exc}")
+    lines += ["", "=== Deleted messages captured while bot was online ==="]
+    for item in state.get("deleted_messages", []):
+        lines.append(f"[{item.get('time')}] {item.get('author')} ({item.get('author_id')}): {item.get('content')}")
+    lines += ["", "=== Edited message snapshots captured while bot was online ==="]
+    for item in state.get("edited_messages", []):
+        lines.append(f"[{item.get('time')}] {item.get('author')} ({item.get('author_id')}): {item.get('before')} -> {item.get('after')}")
+    payload = io.BytesIO("\n".join(lines).encode("utf-8"))
+    payload.seek(0)
+    try:
+        await log_channel.send(content=f"📁 نسخة محادثة التذكرة **{channel.name}**", file=discord.File(payload, filename=f"transcript-{channel.id}.txt"))
+    except Exception as exc:
+        print(f"Ticket transcript error: {exc}")
+
+class TicketRatingView(discord.ui.View):
+    def __init__(self, channel_id, user_id):
+        super().__init__(timeout=7 * 24 * 60 * 60)
+        self.channel_id, self.user_id = channel_id, user_id
+        for score in range(1, 6):
+            b = discord.ui.Button(label=f"⭐ {score}", style=discord.ButtonStyle.secondary, custom_id=f"ticket_rate:{channel_id}:{user_id}:{score}")
+            b.callback = self.make_callback(score)
+            self.add_item(b)
+    def make_callback(self, score):
+        async def callback(interaction):
+            if interaction.user.id != self.user_id:
+                return await interaction.response.send_message("هذا التقييم ليس مخصصاً لك.", ephemeral=True)
+            ratings = load_ratings()
+            ratings.setdefault("ticket_ratings", []).append({"channel_id": self.channel_id, "user_id": self.user_id, "score": score, "at": time.time()})
+            save_ratings(ratings, interaction.guild)
+            await interaction.response.send_message(f"تم تسجيل تقييمك: **{score}/5**. شكراً لك.", ephemeral=True)
+            for child in self.children: child.disabled = True
+            try: await interaction.message.edit(view=self)
+            except Exception: pass
+        return callback
+
+class TicketClaimButton(discord.ui.Button):
+    def __init__(self): super().__init__(label="استلام", style=discord.ButtonStyle.success, custom_id="ticket:claim")
+    async def callback(self, interaction):
+        state = ticket_states().get(str(interaction.channel.id))
+        if not state or state.get("closed"): return await interaction.response.send_message("التذكرة مغلقة.", ephemeral=True)
+        cfg = ticket_cfg()["categories"].get(state.get("category"), {})
+        if not ticket_is_staff(interaction.user, cfg): return await interaction.response.send_message("هذا الزر للإدارة المختصة فقط.", ephemeral=True)
+        if state.get("claimed_by"): return await interaction.response.send_message(f"التذكرة مستلمة بالفعل من <@{state['claimed_by']}>.", ephemeral=True)
+        state["claimed_by"] = interaction.user.id
+        save_ticket_state(ticket_states() | {str(interaction.channel.id): state})
+        # بعد الاستلام تُحجب التذكرة عن رتب الطاقم المحددة للقسم، وتبقى للمستلم وصاحبها.
+        for role_id in cfg.get("staff_role_ids", []):
+            role = interaction.guild.get_role(int(role_id))
+            if role:
+                await interaction.channel.set_permissions(role, overwrite=discord.PermissionOverwrite(view_channel=False), reason="حصر التذكرة على الإداري المستلم")
+        await interaction.channel.set_permissions(interaction.user, view_channel=True, send_messages=True, read_message_history=True)
+        await interaction.response.send_message(f"تم استلام التذكرة بواسطة {interaction.user.mention}، وتم حصر الوصول على المستلم وصاحب التذكرة.")
+        await ticket_log(interaction.guild, "📥 استلام تذكرة", f"{interaction.user.mention} استلم {interaction.channel.mention}")
+
+class TicketStaffButton(discord.ui.Button):
+    def __init__(self, key, label, style=discord.ButtonStyle.secondary):
+        super().__init__(label=label, style=style, custom_id=f"ticket:{key}")
+        self.key = key
+    async def callback(self, interaction):
+        states = ticket_states(); state = states.get(str(interaction.channel.id))
+        if not state or state.get("closed"): return await interaction.response.send_message("التذكرة مغلقة.", ephemeral=True)
+        cfg = ticket_cfg()["categories"].get(state.get("category"), {})
+        is_ticket_owner = interaction.user.id == int(state.get("user_id", 0) or 0)
+        if self.key in ("close", "owner", "admincall"):
+            if not is_ticket_owner and not ticket_is_staff(interaction.user, cfg):
+                return await interaction.response.send_message("هذا الزر لصاحب التذكرة أو الإدارة المخولة فقط.", ephemeral=True)
+        elif not ticket_is_staff(interaction.user, cfg):
+            return await interaction.response.send_message("هذا الزر للإدارة فقط.", ephemeral=True)
+        if self.key == "close":
+            await interaction.response.send_message("جارٍ إغلاق التذكرة وحفظ المحادثة...", ephemeral=True)
+            await ticket_close(interaction.channel, interaction.user, "إغلاق إداري")
+        elif self.key == "owner":
+            if state.get("owner_called"): return await interaction.response.send_message("تم استدعاء مالك السيرفر مسبقاً.", ephemeral=True)
+            state["owner_called"] = True; save_ticket_state(states)
+            owner = interaction.guild.owner
+            await interaction.response.send_message(f"🚨 تم استدعاء مالك السيرفر {owner.mention if owner else ''}.")
+            await ticket_log(interaction.guild, "استدعاء مالك السيرفر", f"بواسطة {interaction.user.mention} في {interaction.channel.mention}")
+        elif self.key == "admincall":
+            if state.get("admin_called"): return await interaction.response.send_message("تم استدعاء الإدارة مسبقاً.", ephemeral=True)
+            state["admin_called"] = True; save_ticket_state(states)
+            role_id = int(ticket_cfg().get("admin_call_role_id", 0) or 0); role = interaction.guild.get_role(role_id)
+            await interaction.response.send_message(f"🚨 تم استدعاء الإدارة {role.mention if role else ''}.")
+        elif self.key == "addmember":
+            await interaction.response.send_modal(TicketMemberModal())
+        elif self.key == "rename":
+            await interaction.response.send_modal(TicketRenameModal())
+        elif self.key == "escalate":
+            high_id = int(cfg.get("high_role_id", 0) or 0); role = interaction.guild.get_role(high_id)
+            if role: await interaction.channel.set_permissions(role, view_channel=True, send_messages=True, read_message_history=True)
+            await interaction.response.send_message(f"تم تصعيد التذكرة للإدارة العليا {role.mention if role else ''}.")
+        elif self.key == "warnuser":
+            await interaction.response.send_message(f"{interaction.user.mention} ينبهك بمتابعة التذكرة والرد هنا.", allowed_mentions=discord.AllowedMentions(users=True))
+        elif self.key == "warnstaff":
+            await interaction.response.send_message("🔔 تنبيه للطاقم الإداري: توجد تذكرة تحتاج متابعة.")
+        elif self.key == "idle":
+            await interaction.response.send_modal(TicketIdleModal())
+
+class TicketMemberModal(discord.ui.Modal, title="إضافة عضو للتذكرة"):
+    member_id = discord.ui.TextInput(label="ايدي العضو", placeholder="123456789012345678")
+    async def on_submit(self, interaction):
+        try: member = interaction.guild.get_member(int(str(self.member_id)))
+        except: member = None
+        if not member: return await interaction.response.send_message("لم أجد العضو. تأكد من الآيدي.", ephemeral=True)
+        await interaction.channel.set_permissions(member, view_channel=True, send_messages=True, read_message_history=True)
+        await interaction.response.send_message(f"تمت إضافة {member.mention}.")
+
+class TicketRenameModal(discord.ui.Modal, title="تغيير اسم التذكرة"):
+    new_name = discord.ui.TextInput(label="الاسم الجديد", max_length=90)
+    async def on_submit(self, interaction):
+        name = re.sub(r"[^\w\-]", "-", str(self.new_name).strip().lower())[:90]
+        await interaction.channel.edit(name=name)
+        await interaction.response.send_message(f"تم تغيير اسم التذكرة إلى `{name}`.", ephemeral=True)
+
+class TicketIdleModal(discord.ui.Modal, title="تحديد مدة الخمول"):
+    minutes = discord.ui.TextInput(label="المدة بالدقائق", placeholder="مثال: 30", max_length=6)
+    async def on_submit(self, interaction):
+        try: mins = int(str(self.minutes))
+        except: return await interaction.response.send_message("اكتب عدد دقائق صحيح.", ephemeral=True)
+        if mins < 1 or mins > 10080: return await interaction.response.send_message("المدة من دقيقة إلى 7 أيام.", ephemeral=True)
+        states = ticket_states(); state = states.get(str(interaction.channel.id))
+        if not state: return await interaction.response.send_message("بيانات التذكرة غير موجودة.", ephemeral=True)
+        state["idle_close_at"] = time.time() + mins * 60; save_ticket_state(states)
+        await interaction.response.send_message(f"تم ضبط الخمول. ستغلق التذكرة بعد **{mins} دقيقة** إذا لم يُلغَ المؤقت.")
+        async def delayed_close(ch_id, deadline):
+            await asyncio.sleep(max(0, deadline-time.time()))
+            current = ticket_states().get(str(ch_id))
+            if current and not current.get("closed") and current.get("idle_close_at") == deadline:
+                ch = interaction.guild.get_channel(ch_id)
+                if ch: await ticket_close(ch, interaction.user, "انتهاء مدة الخمول")
+        asyncio.create_task(delayed_close(interaction.channel.id, state["idle_close_at"]))
+
+class TicketControls(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.add_item(TicketClaimButton())
+        for key, label, style in [("close","إغلاق","danger"),("owner","استدعاء مالك السيرفر","secondary"),("admincall","استدعاء الإدارة","secondary"),("addmember","إضافة عضو","secondary"),("escalate","تصعيد للعليا","primary"),("warnuser","تنبيه العضو","secondary"),("warnstaff","تنبيه الطاقم الإداري","secondary"),("rename","تغيير اسم التذكرة","secondary"),("idle","خمول","secondary")]:
+            self.add_item(TicketStaffButton(key, label, discord.ButtonStyle.danger if style=="danger" else discord.ButtonStyle.primary if style=="primary" else discord.ButtonStyle.secondary))
+
+class TicketOpenSelect(discord.ui.Select):
+    def __init__(self):
+        cfg = ticket_cfg(); options=[]
+        for key, item in list(cfg["categories"].items())[:25]:
+            if item.get("enabled", True): options.append(discord.SelectOption(label=item.get("name", key)[:100], value=key, description=item.get("description", "فتح تذكرة")[:100], emoji=item.get("emoji") or None))
+        if not options: options=[discord.SelectOption(label="لا توجد أقسام مفعلة", value="none", description="تواصل مع الإدارة")]
+        super().__init__(placeholder="اختر قسم التذكرة", min_values=1, max_values=1, options=options, custom_id="ticket:open_select")
+    async def callback(self, interaction):
+        key=self.values[0]; cfg=ticket_cfg(); item=cfg["categories"].get(key)
+        if not item: return await interaction.response.send_message("القسم غير متاح حالياً.", ephemeral=True)
+        states=ticket_states()
+        for cid, st in states.items():
+            if st.get("guild_id")==interaction.guild.id and st.get("user_id")==interaction.user.id and not st.get("closed"):
+                existing=interaction.guild.get_channel(int(cid))
+                if existing: return await interaction.response.send_message(f"لديك تذكرة مفتوحة بالفعل: {existing.mention}", ephemeral=True)
+        overwrites={interaction.guild.default_role: discord.PermissionOverwrite(view_channel=False), interaction.user: discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True), interaction.guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_channels=True, read_message_history=True)}
+        for rid in item.get("staff_role_ids", []):
+            role=interaction.guild.get_role(int(rid))
+            if role: overwrites[role]=discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True)
+        category=interaction.guild.get_channel(int(item.get("category_channel_id",0) or 0))
+        name=f"ticket-{interaction.user.name}".lower(); name=re.sub(r"[^a-z0-9-]", "-", name)[:90]
+        channel=await interaction.guild.create_text_channel(name, category=category if isinstance(category, discord.CategoryChannel) else None, overwrites=overwrites, reason="فتح تذكرة")
+        states[str(channel.id)]={"guild_id":interaction.guild.id,"user_id":interaction.user.id,"category":key,"claimed_by":0,"opened_at":time.time(),"closed":False,"owner_called":False,"admin_called":False,"deleted_messages":[],"edited_messages":[]}
+        save_ticket_state(states)
+        welcome=cfg.get("welcome_text", "").replace("{user}", interaction.user.mention).replace("{server}", interaction.guild.name)
+        embed=discord.Embed(title=f"🎫 {item.get('name', 'تذكرة')}", description=welcome, color=discord.Color.blurple())
+        if cfg.get("show_guild_icon") and interaction.guild.icon: embed.set_thumbnail(url=interaction.guild.icon.url)
+        embed.add_field(name="صاحب التذكرة", value=interaction.user.mention, inline=True)
+        embed.add_field(name="الحالة", value="بانتظار الاستلام", inline=True)
+        await channel.send(content=interaction.user.mention, embed=embed, view=TicketControls())
+        await interaction.response.send_message(f"تم فتح تذكرتك: {channel.mention}", ephemeral=True)
+        await ticket_log(interaction.guild, "🎫 تذكرة جديدة", f"{channel.mention}\nالعضو: {interaction.user.mention}\nالقسم: **{item.get('name', key)}**")
+
+class TicketPanelView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None); self.add_item(TicketOpenSelect())
+
+class TicketCategoryModal(discord.ui.Modal, title="إضافة / تعديل قسم"):
+    key=discord.ui.TextInput(label="معرّف القسم (إنجليزي)", placeholder="support", max_length=30)
+    name=discord.ui.TextInput(label="اسم القسم", max_length=80)
+    description=discord.ui.TextInput(label="الوصف", required=False, max_length=100)
+    emoji=discord.ui.TextInput(label="الإيموجي (اختياري)", required=False, max_length=30)
+    staff_roles=discord.ui.TextInput(label="آيدي رتب الإدارة مفصولة بفواصل", placeholder="123,456")
+    async def on_submit(self, interaction):
+        key=str(self.key).strip().lower(); cfg=ticket_cfg()
+        try: roles=[int(x.strip()) for x in str(self.staff_roles).split(",") if x.strip()]
+        except: return await interaction.response.send_message("تأكد من آيديات الرتب.", ephemeral=True)
+        old = cfg["categories"].get(key, {})
+        cfg["categories"][key]={"name":str(self.name),"description":str(self.description),"emoji":str(self.emoji),"staff_role_ids":roles,"category_channel_id":old.get("category_channel_id",0),"enabled":True}
+        save_json(TICKETS_CONFIG_FILE,cfg)
+        await interaction.response.send_message(f"تم حفظ القسم **{self.name}**.", ephemeral=True)
+
+class TicketConfigModal(discord.ui.Modal, title="إعدادات التذاكر"):
+    panel_channel=discord.ui.TextInput(label="آيدي روم لوحة التذاكر", required=False)
+    log_channel=discord.ui.TextInput(label="آيدي روم اللوقات", required=False)
+    owner_role=discord.ui.TextInput(label="آيدي رتبة استدعاء الإدارة", required=False)
+    welcome=discord.ui.TextInput(label="رسالة الترحيب ({user} و {server})", style=discord.TextStyle.paragraph, required=False, max_length=1000)
+    async def on_submit(self, interaction):
+        cfg=ticket_cfg()
+        try:
+            for field,key in [(self.panel_channel,"panel_channel_id"),(self.log_channel,"log_channel_id"),(self.owner_role,"admin_call_role_id")]:
+                if str(field).strip(): cfg[key]=int(str(field).strip())
+        except: return await interaction.response.send_message("تأكد من صحة الآيديات.", ephemeral=True)
+        if str(self.welcome).strip(): cfg["welcome_text"]=str(self.welcome)
+        save_json(TICKETS_CONFIG_FILE,cfg)
+        await interaction.response.send_message("تم حفظ إعدادات التذاكر.", ephemeral=True)
+
+class TicketConfigView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=300)
+    @discord.ui.button(label="إضافة / تعديل قسم", style=discord.ButtonStyle.primary)
+    async def category(self, interaction, button):
+        if not has_owner_or_control_role(interaction.user) and not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("هذه اللوحة للمالكين والإدارة العليا فقط.",ephemeral=True)
+        await interaction.response.send_modal(TicketCategoryModal())
+    @discord.ui.button(label="الإعدادات العامة", style=discord.ButtonStyle.secondary)
+    async def settings(self, interaction, button):
+        if not has_owner_or_control_role(interaction.user) and not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("غير مصرح.",ephemeral=True)
+        await interaction.response.send_modal(TicketConfigModal())
+    @discord.ui.button(label="نشر لوحة التذاكر", style=discord.ButtonStyle.success)
+    async def publish(self, interaction, button):
+        if not has_owner_or_control_role(interaction.user) and not interaction.user.guild_permissions.administrator: return await interaction.response.send_message("غير مصرح.",ephemeral=True)
+        cfg=ticket_cfg(); ch=interaction.guild.get_channel(int(cfg.get("panel_channel_id",0) or 0))
+        if not ch: return await interaction.response.send_message("حدد روم لوحة التذاكر أولاً من الإعدادات.",ephemeral=True)
+        embed=discord.Embed(title=cfg.get("panel_title"),description=cfg.get("panel_description"),color=discord.Color.blurple())
+        if cfg.get("show_guild_icon") and interaction.guild.icon: embed.set_thumbnail(url=interaction.guild.icon.url)
+        await ch.send(embed=embed,view=TicketPanelView())
+        await interaction.response.send_message(f"تم نشر اللوحة في {ch.mention}.",ephemeral=True)
+    @discord.ui.button(label="حذف قسم", style=discord.ButtonStyle.danger)
+    async def remove(self, interaction, button):
+        await interaction.response.send_modal(TicketRemoveCategoryModal())
+    @discord.ui.button(label="إظهار / إخفاء صورة السيرفر", style=discord.ButtonStyle.secondary)
+    async def icon(self, interaction, button):
+        cfg=ticket_cfg(); cfg["show_guild_icon"]=not cfg.get("show_guild_icon",True); save_json(TICKETS_CONFIG_FILE,cfg)
+        await interaction.response.send_message(f"صورة السيرفر: {'مفعلة' if cfg['show_guild_icon'] else 'مخفية'}.",ephemeral=True)
+
+class TicketRemoveCategoryModal(discord.ui.Modal, title="حذف قسم تذاكر"):
+    key=discord.ui.TextInput(label="معرّف القسم")
+    async def on_submit(self, interaction):
+        cfg=ticket_cfg(); key=str(self.key).strip()
+        if key not in cfg["categories"]: return await interaction.response.send_message("القسم غير موجود.",ephemeral=True)
+        del cfg["categories"][key]; save_json(TICKETS_CONFIG_FILE,cfg)
+        await interaction.response.send_message("تم حذف القسم. اللوحات المنشورة سابقاً تحتاج إعادة نشر لتحديث القائمة.",ephemeral=True)
+
+@bot.command(name="ادارة_تذاكر")
+async def ticket_admin_command(ctx):
+    if not has_owner_or_control_role(ctx.author) and not ctx.author.guild_permissions.administrator:
+        return await ctx.send("❌ هذا الأمر مخصص لإدارة السيرفر المخولة.")
+    cfg=ticket_cfg(); embed=discord.Embed(title="⚙️ إدارة نظام التذاكر",description="إدارة الأقسام والرتب والرومات والرسائل من هنا. أضف الأقسام أولاً ثم اضبط الإعدادات وانشر اللوحة.",color=discord.Color.blurple())
+    embed.add_field(name="الأقسام الحالية",value="\n".join(f"• **{v.get('name',k)}** (`{k}`) — {'مفعل' if v.get('enabled',True) else 'معطل'}" for k,v in cfg["categories"].items()) or "لا توجد أقسام بعد.",inline=False)
+    await ctx.send(embed=embed,view=TicketConfigView())
+
+@bot.event
+async def on_raw_message_delete(payload):
+    channel_id=payload.channel_id; states=ticket_states(); state=states.get(str(channel_id))
+    if not state or state.get("closed"): return
+    msg=payload.cached_message
+    if msg:
+        state.setdefault("deleted_messages",[]).append({"time":datetime.utcnow().isoformat(),"author":str(msg.author),"author_id":msg.author.id,"content":msg.content})
+        save_ticket_state(states)
+
+@bot.event
+async def on_message_edit(before, after):
+    if before.guild and str(before.channel.id) in ticket_states() and before.content != after.content:
+        states=ticket_states(); state=states.get(str(before.channel.id))
+        if state and not state.get("closed"):
+            state.setdefault("edited_messages",[]).append({"time":datetime.utcnow().isoformat(),"author":str(before.author),"author_id":before.author.id,"before":before.content,"after":after.content})
+            save_ticket_state(states)
+    await bot.process_commands(after)
+
+@bot.listen("on_message")
+async def ticket_capture_message(message):
+    # Listener مستقل حتى لا يتعارض مع on_message الموجود في البوت.
+    if message.guild and str(message.channel.id) in ticket_states():
+        state=ticket_states().get(str(message.channel.id))
+        if state and not state.get("closed"):
+            state["last_activity_at"]=time.time(); save_ticket_state(ticket_states())
+
+@bot.listen("on_ready")
+async def register_ticket_views():
+    bot.add_view(TicketPanelView())
+    bot.add_view(TicketControls())
+    # إعادة جدولة مؤقتات الخمول بعد إعادة تشغيل البوت.
+    for cid, state in ticket_states().items():
+        deadline=state.get("idle_close_at")
+        if deadline and not state.get("closed") and deadline > time.time():
+            async def resume_close(channel_id=int(cid), end=deadline):
+                await asyncio.sleep(max(0,end-time.time()))
+                latest=ticket_states().get(str(channel_id))
+                if latest and not latest.get("closed") and latest.get("idle_close_at")==end:
+                    ch=bot.get_channel(channel_id)
+                    if ch: await ticket_close(ch, bot.user, "انتهاء مدة الخمول")
+            asyncio.create_task(resume_close())
+
 
 app = Flask(__name__)
 
