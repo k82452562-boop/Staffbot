@@ -3336,6 +3336,66 @@ async def ticket_log(guild, title, description, color=discord.Color.blurple()):
         embed = discord.Embed(title=title, description=description, color=color, timestamp=discord.utils.utcnow())
         await channel.send(embed=embed)
 
+
+class TicketClosedManagementView(discord.ui.View):
+    def __init__(self, channel_id):
+        super().__init__(timeout=None)
+        self.channel_id = channel_id
+
+    def is_staff(self, member, state):
+        cfg = ticket_cfg().get("categories", {}).get(state.get("category"), {})
+        return ticket_is_staff(member, cfg) or member.guild_permissions.administrator
+
+    @discord.ui.button(label="إعادة فتح التذكرة", emoji="🔓", style=discord.ButtonStyle.success, custom_id="ticket:reopen")
+    async def reopen(self, interaction, button):
+        states = ticket_states()
+        state = states.get(str(self.channel_id))
+        if not state or not state.get("closed"):
+            return await interaction.response.send_message("التذكرة ليست مغلقة.", ephemeral=True)
+        if not self.is_staff(interaction.user, state):
+            return await interaction.response.send_message("هذا الخيار للإدارة فقط.", ephemeral=True)
+        state["closed"] = False
+        state.pop("closed_at", None)
+        state.pop("closed_by", None)
+        save_ticket_state(states)
+        owner = interaction.guild.get_member(int(state.get("user_id", 0) or 0))
+        if owner:
+            await interaction.channel.set_permissions(owner, overwrite=discord.PermissionOverwrite(
+                view_channel=True, send_messages=True, read_message_history=True,
+                attach_files=True, embed_links=True, add_reactions=True))
+        cat = ticket_cfg().get("categories", {}).get(state.get("category"), {})
+        for rid in cat.get("staff_role_ids", []):
+            role = interaction.guild.get_role(int(rid))
+            if role:
+                await interaction.channel.set_permissions(role, overwrite=discord.PermissionOverwrite(
+                    view_channel=True, send_messages=True, read_message_history=True))
+        try:
+            new_name = interaction.channel.name.removeprefix("closed-")
+            await interaction.channel.edit(name=new_name)
+        except Exception:
+            pass
+        await interaction.response.send_message("🔓 تمت إعادة فتح التذكرة.", view=TicketControls())
+        await ticket_log(interaction.guild, "🔓 إعادة فتح تذكرة", f"{interaction.channel.mention} بواسطة {interaction.user.mention}")
+
+    @discord.ui.button(label="حذف الروم", emoji="🗑️", style=discord.ButtonStyle.danger, custom_id="ticket:delete_closed")
+    async def delete_closed(self, interaction, button):
+        states = ticket_states()
+        state = states.get(str(self.channel_id))
+        if not state or not state.get("closed"):
+            return await interaction.response.send_message("لا يمكن حذف الروم قبل إغلاق التذكرة.", ephemeral=True)
+        if not self.is_staff(interaction.user, state):
+            return await interaction.response.send_message("هذا الخيار للإدارة فقط.", ephemeral=True)
+        await interaction.response.send_message("سيتم حذف روم التذكرة خلال 5 ثوانٍ.", ephemeral=True)
+        await ticket_log(interaction.guild, "🗑️ حذف تذكرة", f"الروم: **{interaction.channel.name}** بواسطة {interaction.user.mention}")
+        await asyncio.sleep(5)
+        try:
+            states = ticket_states()
+            states.pop(str(self.channel_id), None)
+            save_ticket_state(states)
+            await interaction.channel.delete(reason=f"حذف تذكرة مغلقة بواسطة {interaction.user}")
+        except Exception:
+            pass
+
 async def ticket_close(channel, actor, reason="إغلاق التذكرة"):
     states = ticket_states()
     state = states.get(str(channel.id))
@@ -3376,6 +3436,13 @@ async def ticket_close(channel, actor, reason="إغلاق التذكرة"):
         await channel.edit(name=f"closed-{channel.name}"[:100], reason=reason)
     except Exception:
         pass
+    try:
+        await channel.send(
+            "🔒 **تم إغلاق التذكرة.**\\nيمكن للإداري إعادة فتحها أو حذف الروم نهائياً من الأزرار التالية.",
+            view=TicketClosedManagementView(channel.id)
+        )
+    except Exception as exc:
+        print(f"Ticket close controls error: {exc}")
     return True
 
 async def ticket_send_transcript(channel, state):
@@ -3430,7 +3497,7 @@ class TicketRatingView(discord.ui.View):
         return callback
 
 class TicketClaimButton(discord.ui.Button):
-    def __init__(self): super().__init__(label="استلام", style=discord.ButtonStyle.success, custom_id="ticket:claim")
+    def __init__(self): super().__init__(label="استلام التذكرة", emoji="📥", style=discord.ButtonStyle.success, custom_id="ticket:claim")
     async def callback(self, interaction):
         state = ticket_states().get(str(interaction.channel.id))
         if not state or state.get("closed"): return await interaction.response.send_message("التذكرة مغلقة.", ephemeral=True)
@@ -3439,12 +3506,42 @@ class TicketClaimButton(discord.ui.Button):
         if state.get("claimed_by"): return await interaction.response.send_message(f"التذكرة مستلمة بالفعل من <@{state['claimed_by']}>.", ephemeral=True)
         state["claimed_by"] = interaction.user.id
         save_ticket_state(ticket_states() | {str(interaction.channel.id): state})
-        # بعد الاستلام تُحجب التذكرة عن رتب الطاقم المحددة للقسم، وتبقى للمستلم وصاحبها.
+        # بعد الاستلام تبقى التذكرة ظاهرة لبقية طاقم القسم للقراءة فقط،
+        # بينما الكتابة تكون لصاحب التذكرة والإداري المستلم.
         for role_id in cfg.get("staff_role_ids", []):
             role = interaction.guild.get_role(int(role_id))
             if role:
-                await interaction.channel.set_permissions(role, overwrite=discord.PermissionOverwrite(view_channel=False), reason="حصر التذكرة على الإداري المستلم")
-        await interaction.channel.set_permissions(interaction.user, view_channel=True, send_messages=True, read_message_history=True)
+                await interaction.channel.set_permissions(
+                    role,
+                    overwrite=discord.PermissionOverwrite(
+                        view_channel=True,
+                        read_message_history=True,
+                        send_messages=False,
+                        send_messages_in_threads=False,
+                        add_reactions=False,
+                        attach_files=False,
+                        embed_links=False
+                    ),
+                    reason="جعل التذكرة للقراءة فقط لبقية الطاقم بعد الاستلام"
+                )
+        await interaction.channel.set_permissions(
+            interaction.user,
+            overwrite=discord.PermissionOverwrite(
+                view_channel=True, send_messages=True, read_message_history=True,
+                attach_files=True, embed_links=True, add_reactions=True
+            ),
+            reason="الإداري المستلم للتذكرة"
+        )
+        owner = interaction.guild.get_member(int(state.get("user_id", 0) or 0))
+        if owner:
+            await interaction.channel.set_permissions(
+                owner,
+                overwrite=discord.PermissionOverwrite(
+                    view_channel=True, send_messages=True, read_message_history=True,
+                    attach_files=True, embed_links=True, add_reactions=True
+                ),
+                reason="صاحب التذكرة"
+            )
         await interaction.response.send_message(f"تم استلام التذكرة بواسطة {interaction.user.mention}، وتم حصر الوصول على المستلم وصاحب التذكرة.")
         await ticket_log(interaction.guild, "📥 استلام تذكرة", f"{interaction.user.mention} استلم {interaction.channel.mention}")
 
@@ -3462,6 +3559,8 @@ class TicketStaffButton(discord.ui.Button):
                 return await interaction.response.send_message("هذا الزر لصاحب التذكرة أو الإدارة المخولة فقط.", ephemeral=True)
         elif not ticket_is_staff(interaction.user, cfg):
             return await interaction.response.send_message("هذا الزر للإدارة فقط.", ephemeral=True)
+        elif state.get("claimed_by") and interaction.user.id != int(state.get("claimed_by", 0)):
+            return await interaction.response.send_message("التذكرة مستلمة من إداري آخر. بقية الطاقم يمكنهم الاطلاع فقط.", ephemeral=True)
         if self.key == "close":
             await interaction.response.send_message("جارٍ إغلاق التذكرة وحفظ المحادثة...", ephemeral=True)
             await ticket_close(interaction.channel, interaction.user, "إغلاق إداري")
@@ -3529,8 +3628,20 @@ class TicketControls(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
         self.add_item(TicketClaimButton())
-        for key, label, style in [("close","إغلاق","danger"),("owner","استدعاء مالك السيرفر","secondary"),("admincall","استدعاء الإدارة","secondary"),("addmember","إضافة عضو","secondary"),("escalate","تصعيد للعليا","primary"),("warnuser","تنبيه العضو","secondary"),("warnstaff","تنبيه الطاقم الإداري","secondary"),("rename","تغيير اسم التذكرة","secondary"),("idle","خمول","secondary")]:
-            self.add_item(TicketStaffButton(key, label, discord.ButtonStyle.danger if style=="danger" else discord.ButtonStyle.primary if style=="primary" else discord.ButtonStyle.secondary))
+        for key, label, emoji, style in [
+            ("close", "إغلاق التذكرة", "🔒", "danger"),
+            ("owner", "استدعاء المالك", "👑", "secondary"),
+            ("admincall", "استدعاء الإدارة", "📣", "secondary"),
+            ("addmember", "إضافة عضو", "👥", "secondary"),
+            ("escalate", "تصعيد للإدارة العليا", "⬆️", "primary"),
+            ("warnuser", "تنبيه العضو", "🔔", "secondary"),
+            ("warnstaff", "تنبيه الطاقم", "📢", "secondary"),
+            ("rename", "تغيير الاسم", "✏️", "secondary"),
+            ("idle", "ضبط الخمول", "⏳", "secondary")
+        ]:
+            button = TicketStaffButton(key, label, discord.ButtonStyle.danger if style == "danger" else discord.ButtonStyle.primary if style == "primary" else discord.ButtonStyle.secondary)
+            button.emoji = emoji
+            self.add_item(button)
 
 class TicketOpenSelect(discord.ui.Select):
     def __init__(self):
@@ -3561,13 +3672,34 @@ class TicketOpenSelect(discord.ui.Select):
         if cfg.get("show_guild_icon") and interaction.guild.icon: embed.set_thumbnail(url=interaction.guild.icon.url)
         embed.add_field(name="صاحب التذكرة", value=interaction.user.mention, inline=True)
         embed.add_field(name="الحالة", value="بانتظار الاستلام", inline=True)
-        await channel.send(content=interaction.user.mention, embed=embed, view=TicketControls())
+        staff_mentions = []
+        for role_id in item.get("staff_role_ids", []):
+            role = interaction.guild.get_role(int(role_id))
+            if role:
+                staff_mentions.append(role.mention)
+        mention_text = " ".join(staff_mentions)
+        content = " ".join(part for part in [interaction.user.mention, mention_text] if part)
+        allowed = discord.AllowedMentions(users=True, roles=True, everyone=False)
+        await channel.send(content=content or None, embed=embed, view=TicketControls(), allowed_mentions=allowed)
         await interaction.response.send_message(f"تم فتح تذكرتك: {channel.mention}", ephemeral=True)
         await ticket_log(interaction.guild, "🎫 تذكرة جديدة", f"{channel.mention}\nالعضو: {interaction.user.mention}\nالقسم: **{item.get('name', key)}**")
 
+class TicketPanelRefreshButton(discord.ui.Button):
+    def __init__(self):
+        super().__init__(label="تحديث القائمة", emoji="🔄", style=discord.ButtonStyle.secondary, custom_id="ticket:refresh_panel")
+    async def callback(self, interaction):
+        # Rebuild options from current config so edits/additions/removals appear immediately.
+        await interaction.response.edit_message(view=TicketPanelView())
+        try:
+            await interaction.followup.send("تم تحديث قائمة أقسام التذاكر.", ephemeral=True)
+        except discord.HTTPException:
+            pass
+
 class TicketPanelView(discord.ui.View):
     def __init__(self):
-        super().__init__(timeout=None); self.add_item(TicketOpenSelect())
+        super().__init__(timeout=None)
+        self.add_item(TicketOpenSelect())
+        self.add_item(TicketPanelRefreshButton())
 
 def ticket_make_key(name, categories):
     """Create a stable internal key automatically; admins never type IDs/keys."""
@@ -3685,6 +3817,24 @@ class TicketGlobalSettingsView(discord.ui.View):
         self.add_item(TicketGlobalChannelSelect("panel_channel_id", "① اختر روم نشر لوحة التذاكر"))
         self.add_item(TicketGlobalChannelSelect("log_channel_id", "② اختر روم لوقات التذاكر"))
 
+
+class TicketPanelEditModal(discord.ui.Modal, title="تعديل لوحة التذاكر"):
+    panel_title = discord.ui.TextInput(label="عنوان اللوحة", max_length=256, required=True)
+    panel_description = discord.ui.TextInput(label="الوصف الخارجي للوحة", style=discord.TextStyle.paragraph, max_length=4000, required=True)
+
+    def __init__(self):
+        super().__init__(title="تعديل لوحة التذاكر")
+        cfg = ticket_cfg()
+        self.panel_title.default = cfg.get("panel_title", "مركز خدمة الأعضاء")[:256]
+        self.panel_description.default = cfg.get("panel_description", "اختر القسم المناسب من القائمة لفتح تذكرة.")[:4000]
+
+    async def on_submit(self, interaction):
+        cfg = ticket_cfg()
+        cfg["panel_title"] = str(self.panel_title).strip()
+        cfg["panel_description"] = str(self.panel_description).strip()
+        save_json(TICKETS_CONFIG_FILE, cfg)
+        await interaction.response.send_message("تم حفظ عنوان ووصف اللوحة. استخدم `.بانل_التذاكر` لنشر النسخة المحدثة.", ephemeral=True)
+
 class TicketConfigView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=300)
@@ -3693,6 +3843,9 @@ class TicketConfigView(discord.ui.View):
             return True
         await interaction.response.send_message("هذه اللوحة للإدارة المخولة فقط.", ephemeral=True)
         return False
+    @discord.ui.button(label="تعديل عنوان ووصف اللوحة", style=discord.ButtonStyle.primary, row=0)
+    async def edit_panel(self, interaction, button):
+        await interaction.response.send_modal(TicketPanelEditModal())
     @discord.ui.button(label="إضافة قسم جديد", style=discord.ButtonStyle.success, row=0)
     async def add_category(self, interaction, button):
         await interaction.response.send_modal(TicketCategoryModal())
